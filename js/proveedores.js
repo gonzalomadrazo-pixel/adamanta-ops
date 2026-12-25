@@ -10,7 +10,7 @@ function fichaProv(id) {
   document.querySelectorAll('[data-doc]').forEach(i => i.onchange = () => { p.docs[i.dataset.doc] = i.checked; if (!i.checked) p.estado = 'En revisión'; save(); render(); fichaProv(id); });
   $('#act').onclick = () => {
     if (docsOk(p) < 4) return toast('Falta documentación para aprobar.');
-    p.estado = 'Activo'; save(); render(); fichaProv(id); toast('Proveedor aprobado.');
+    p.estado = 'Activo'; anotar('Proveedores', `${p.id} aprobado`); save(); render(); fichaProv(id); toast('Proveedor aprobado.');
   };
 }
 

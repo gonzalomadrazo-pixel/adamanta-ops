@@ -43,12 +43,16 @@ const logo = `<svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy
 const MENU = [['General'], ['tablero', 'Tablero'], ['Seguridad'], ['muros', 'Muros'], ['equipo', 'Equipo y rotación'], ['compras', 'Requisiciones'], ['Personas'], ['empleados', 'Empleados'], ['asistencia', 'Asistencia'], ['nomina', 'Nómina'], ['okrs', 'OKRs y KPIs'], ['Operación'], ['proveedores', 'Proveedores'], ['checklists', 'Checklists']];
 
 function render() {
-  const id = (location.hash.slice(1) || 'tablero'), v = VIEWS[id] || VIEWS.tablero;
+  let id = location.hash.slice(1) || 'tablero';
+  if (!VIEWS[id] || !permitido(id)) id = MENU.find(m => m[1] && permitido(m[0]))[0];
+  const v = VIEWS[id];
   const n = { compras: S.reqs.filter(r => r.estado === 'Pendiente').length };
-  $('#nav').innerHTML = `<div class="brand">${logo}<div>Adamanta<small>Operación interna</small></div></div>` + MENU.map(([a, t]) => t ? `<a href="#${a}" class="${a === id ? 'on' : ''}">${t}${n[a] ? `<span class="badge">${n[a]}</span>` : ''}</a>` : `<h4>${a}</h4>`).join('');
-  $('#top').innerHTML = `<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div class="row"><span>${new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="sm" id="reset">Restablecer demo</button></div>`;
+  $('#nav').innerHTML = `<div class="brand">${logo}<div>Adamanta<small>Operación interna</small></div></div>` + MENU.filter(([a, t], i) => t ? permitido(a) : MENU.slice(i + 1, MENU.findIndex((m, j) => j > i && !m[1]) + 1 || undefined).some(m => m[1] && permitido(m[0]))).map(([a, t]) => t ? `<a href="#${a}" class="${a === id ? 'on' : ''}">${t}${n[a] ? `<span class="badge">${n[a]}</span>` : ''}</a>` : `<h4>${a}</h4>`).join('');
+  $('#top').innerHTML = `<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div class="row"><button class="sm" id="gs">Buscar ⌘K</button><label for="rol"><b>Ver como</b></label><select id="rol">${Object.keys(ROLES).map(r => `<option ${r === ROL ? 'selected' : ''}>${r}</option>`).join('')}</select><span class="fecha">${new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="sm" id="reset">Restablecer demo</button></div>`;
   $('#sede').onchange = e => { SEDE = e.target.value; render(); };
-  $('#reset').onclick = () => { if (confirm('¿Borrar tus cambios y regenerar los datos de demostración?')) { S = seed(); autoReq(); save(); render(); } };
+  $('#rol').onchange = e => { ROL = e.target.value; render(); };
+  $('#gs').onclick = buscar;
+  $('#reset').onclick = () => { if (confirm('¿Borrar tus cambios y regenerar los datos de demostración?')) { S = seed(); autoReq(); completar(); save(); render(); } };
   $('#view').innerHTML = v.html();
   v.bind?.();
 }
@@ -78,7 +82,7 @@ VIEWS.tablero = {
 function start() {
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
   if (!S || S.v !== 1) S = seed();
-  autoReq(); save();
+  autoReq(); completar(); save();
   addEventListener('hashchange', () => { modal(); render(); });
   render();
 }

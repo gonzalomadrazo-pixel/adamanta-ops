@@ -1,8 +1,10 @@
 /* Asistencia simulada y estable por persona y día */
 function asistencia(e) {
   if (e.vac && e.vac[0] <= hoy() && hoy() <= e.vac[1]) return { estado: 'Vacaciones', k: '' };
+  const t = turnoDe(e, hoyIdx());
+  if (t === 'D') return { estado: 'Descanso', k: '' };
   const h = hash(e.id + hoy()) % 100, hora = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-  const turno = [420, 660, 840][hash(e.id) % 3];
+  const turno = t === 'M' ? 420 : 840;
   if (h < 3) return { estado: 'Incapacidad', k: '', turno: hora(turno) };
   if (h < 6) return { estado: 'Falta', k: 'bad', turno: hora(turno) };
   if (h < 17) return { estado: 'Retardo', k: 'warn', turno: hora(turno), llegada: hora(turno + 11 + h), min: 11 + h };
@@ -36,7 +38,7 @@ function ficha(id) {
   ${e.baja ? '' : `<br><div class="row"><label class="btn">Subir foto<input type="file" accept="image/*" id="ef" hidden></label><button class="pri" id="rec">Recibo de nómina</button><button id="asc">Ascenso o ajuste</button><button id="vac">Programar vacaciones</button><button id="baja">Dar de baja</button></div>`}`);
   if (e.baja) return;
   $('#ef').onchange = ev => foto(ev.target, d => { e.foto = d; setTimeout(() => ficha(id)); });
-  $('#baja').onclick = () => { if (confirm(`¿Dar de baja a ${e.nombre}?`)) { e.baja = hoy(); save(); modal(); render(); } };
+  $('#baja').onclick = () => { if (confirm(`¿Dar de baja a ${e.nombre}?`)) { e.baja = hoy(); anotar('Personas', `Baja de ${e.id}`); save(); modal(); render(); } };
   $('#rec').onclick = () => recibo(id);
   $('#asc').onclick = () => formEmp(e);
   $('#vac').onclick = () => {
@@ -62,7 +64,7 @@ function formEmp(e) {
       const id = 'AD-' + String(S.emps.length + 1).padStart(3, '0');
       S.emps.push({ id, ...d, area, bruto, alta: hoy(), baja: null, vac: null, vacUsados: 0, foto: null, tel: '55 0000 0000', mail: `${id.toLowerCase()}@adamanta.example`, hist: [{ f: hoy(), puesto: d.puesto, bruto, nota: 'Ingreso' }], kpis: KPI_AREA[area].map(n => ({ n, v: 90, m: 90 })) });
     }
-    save(); modal(); render(); toast('Guardado.');
+    anotar('Personas', e ? `Cambio de puesto o sueldo ${e.id}` : 'Alta de empleado'); save(); modal(); render(); toast('Guardado.');
   };
 }
 
@@ -86,9 +88,9 @@ VIEWS.empleados = {
 VIEWS.asistencia = {
   html() {
     const l = activos().map(e => [e, asistencia(e)]), n = s => l.filter(x => x[1].estado === s).length;
-    const orden = ['Falta', 'Retardo', 'Incapacidad', 'Vacaciones', 'A tiempo'];
+    const orden = ['Falta', 'Retardo', 'Incapacidad', 'Vacaciones', 'Descanso', 'A tiempo'];
     return head('Asistencia de hoy', 'Registro simulado de entradas') +
-      `<div class="grid g4">${['A tiempo', 'Retardo', 'Falta', 'Vacaciones', 'Incapacidad'].map(s => kpi(s, n(s))).join('')}</div><div class="card">${table(['Persona', 'Sede', 'Turno', 'Entrada', 'Estado'], l.sort((a, b) => orden.indexOf(a[1].estado) - orden.indexOf(b[1].estado)).map(([e, a]) => `<tr class="click" data-emp="${e.id}"><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)}</small></div></div></td><td>${e.sede}</td><td>${a.turno || '—'}</td><td>${a.llegada || '—'}</td><td>${pill(a.estado + (a.min ? ` +${a.min} min` : ''), a.k)}</td></tr>`))}</div>`;
+      `<div class="grid g4">${['A tiempo', 'Retardo', 'Falta', 'Vacaciones', 'Incapacidad', 'Descanso'].map(s => kpi(s, n(s))).join('')}</div><div class="card">${table(['Persona', 'Sede', 'Turno', 'Entrada', 'Estado'], l.sort((a, b) => orden.indexOf(a[1].estado) - orden.indexOf(b[1].estado)).map(([e, a]) => `<tr class="click" data-emp="${e.id}"><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)}</small></div></div></td><td>${e.sede}</td><td>${a.turno || '—'}</td><td>${a.llegada || '—'}</td><td>${pill(a.estado + (a.min ? ` +${a.min} min` : ''), a.k)}</td></tr>`))}</div>`;
   },
   bind: bindEmp
 };

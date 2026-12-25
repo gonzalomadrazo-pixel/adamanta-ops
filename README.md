@@ -10,17 +10,27 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 |---|---|
 | ![Empleados](docs/empleados.png) | ![Equipo](docs/equipo.png) |
 
+| Finanzas | Clases |
+|---|---|
+| ![Finanzas](docs/finanzas.png) | ![Clases](docs/clases.png) |
+
 ## Módulos
-- **Tablero** por sede con alertas
-- **Seguridad de muros**: inspecciones, fotos, responsables e incidentes
-- **Equipo y rotación**: inventario por serie, vida útil, stock mínimo
-- **Requisiciones automáticas** al bajar del mínimo (aprobar → OC → recibir)
-- **Recursos humanos**: 100 empleados, alta y baja, historial, vacaciones, asistencia
-- **Nómina quincenal** con bonos, retardos, ISR, IMSS y exportación CSV
-- **Documentos imprimibles**: recibo de nómina y orden de compra, con guardado a PDF
-- **OKRs y KPIs**
-- **Proveedores**: alta, expediente y carátula bancaria
-- **Checklists diarios** con historial de cumplimiento
+**General**: tablero, centro de atención, finanzas por sede, bitácora, buscador global (⌘K) y vista por rol.
+
+**Clientes**: control de acceso (vigencia, responsiva y aforo), 3,200 socios, punto de venta con ticket y corte, clases con lista de espera, eventos y calidad.
+
+**Seguridad**: mapa e inspección de muros, equipo y rotación por serie, route setting, mantenimiento y checklists diarios.
+
+**Personas**: 100 empleados, turnos con cobertura, asistencia, vacaciones, nómina con recibo imprimible, OKRs, certificaciones y reclutamiento.
+
+**Compras**: requisiciones automáticas, orden de compra imprimible, proveedores y cuentas por pagar.
+
+### Cómo se conectan
+- Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
+- Incidente → orden de mantenimiento → cierre del incidente
+- Candidatura contratada → tarjeta de empleado → turnos y nómina
+- Renovación de socio → ticket en caja → acceso habilitado
+- Vacaciones aprobadas → turnos y asistencia
 
 ## Cómo correrlo
 HTML, CSS y JavaScript sin dependencias ni compilación (solo carga tipografías de Google Fonts). Abre `index.html` o:
@@ -34,4 +44,4 @@ Para GitHub Pages: sube estos archivos y activa Pages sobre la rama principal.
 Los cambios se guardan en `localStorage`; **Restablecer demo** regenera los datos.
 
 ## Alcance
-Es una demostración: no tiene usuarios, permisos ni servidor. El cálculo de nómina es ilustrativo (tarifa ISR 2025, sin subsidio al empleo, IMSS aproximado) y los parámetros de rotación y vida útil del equipo no son una norma de seguridad.
+Es una demostración: no tiene usuarios ni servidor, y la vista por rol solo cambia lo que se muestra; no es un control de seguridad. El cálculo de nómina es ilustrativo (tarifa ISR 2025, sin subsidio al empleo, IMSS aproximado) y los parámetros de rotación y vida útil del equipo no son una norma de seguridad.

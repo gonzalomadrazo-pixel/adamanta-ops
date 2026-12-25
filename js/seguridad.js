@@ -63,7 +63,7 @@ VIEWS.muros = {
       modal(`<h2>Inspección · ${m.zona}, ${m.sede}</h2>${['Anclajes y placas sin juego ni corrosión', 'Presas y volúmenes apretados', 'Paneles sin fisuras', 'Colchonetas sin huecos ni costuras abiertas', 'Señalización visible'].map(t => `<label class="check"><input type="checkbox">${t}</label>`).join('')}<br><button class="pri" id="ok">Firmar inspección</button>`);
       $('#ok').onclick = () => {
         if ([...document.querySelectorAll('#modal input')].some(i => !i.checked)) return toast('Faltan puntos. Si algo falla, reporta un incidente.');
-        m.ultima = hoy(); save(); modal(); render(); toast('Inspección registrada.');
+        m.ultima = hoy(); anotar('Muros', `Inspección ${m.zona}, ${m.sede}`); save(); modal(); render(); toast('Inspección registrada.');
       };
     });
     document.querySelectorAll('[data-foto]').forEach(i => i.onchange = () => foto(i, d => S.muros.find(m => m.id === i.dataset.foto).foto = d));
@@ -91,10 +91,10 @@ VIEWS.equipo = {
   bind() {
     const get = id => S.eq.find(e => e.id === id);
     document.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { TIPO = b.dataset.tipo; render(); });
-    document.querySelectorAll('[data-rotar]').forEach(b => b.onclick = () => { get(b.dataset.rotar).ultima = hoy(); save(); render(); toast(`${b.dataset.rotar} rotado y revisado.`); });
+    document.querySelectorAll('[data-rotar]').forEach(b => b.onclick = () => { get(b.dataset.rotar).ultima = hoy(); anotar('Equipo', `${b.dataset.rotar} rotado`); save(); render(); toast(`${b.dataset.rotar} rotado y revisado.`); });
     document.querySelectorAll('[data-retirar]').forEach(b => b.onclick = () => {
       if (!confirm(`¿Retirar ${b.dataset.retirar} de servicio?`)) return;
-      get(b.dataset.retirar).estado = 'Retirado';
+      get(b.dataset.retirar).estado = 'Retirado'; anotar('Equipo', `${b.dataset.retirar} retirado`);
       const n = autoReq(); save(); render(); toast(n ? 'Stock bajo mínimo: requisición creada automáticamente.' : 'Equipo retirado.');
     });
   }
@@ -112,7 +112,7 @@ VIEWS.compras = {
   bind() {
     document.querySelectorAll('[data-oc]').forEach(b => b.onclick = () => ordenCompra(b.dataset.oc));
     document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
-      const r = S.reqs.find(x => x.id === b.dataset.av); r.estado = FLUJO[r.estado];
+      const r = S.reqs.find(x => x.id === b.dataset.av); r.estado = FLUJO[r.estado]; anotar('Compras', `${r.id}: ${r.estado}`);
       if (r.estado === 'Recibida') for (let i = 0; i < r.cant; i++) S.eq.push({ id: `${r.tipo.slice(0, 3).toUpperCase()}-${r.id.slice(3)}-${i + 1}`, tipo: r.tipo, sede: r.sede, compra: hoy(), ultima: hoy(), estado: 'En servicio' });
       autoReq(); save(); render(); toast(`${r.id}: ${r.estado}${r.estado === 'Recibida' ? ', inventario actualizado' : ''}.`);
     });

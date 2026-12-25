@@ -20,13 +20,23 @@
 <dialog id="modal"></dialog>
 <div id="toast"></div>
 <div id="doc"></div>
-<script src="js/data.js"></script>
-<script src="js/core.js"></script>
-<script src="js/seguridad.js"></script>
-<script src="js/personas.js"></script>
-<script src="js/proveedores.js"></script>
-<script src="js/checklists.js"></script>
-<script src="js/documentos.js"></script>
-<script>start();</script>
+<script>
+/* Carga en orden, de uno en uno y con reintentos: los servidores locales simples pierden peticiones simultáneas */
+const cargar = (src, intentos = 3) => new Promise((ok, mal) => {
+  const s = document.createElement('script');
+  s.src = src; s.onload = ok;
+  s.onerror = () => { s.remove(); intentos > 1 ? setTimeout(() => cargar(src, intentos - 1).then(ok, mal), 200) : mal(new Error(src)); };
+  document.body.append(s);
+});
+(async () => {
+  try {
+    for (const m of ['data', 'core', 'seguridad', 'personas', 'proveedores', 'checklists', 'documentos', 'extras', 'comercial', 'operacion', 'sistema']) await cargar(`js/${m}.js`);
+    start();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('view').innerHTML = '<h1>No se pudo cargar la demo</h1><p>Falló la descarga de un archivo.</p><br><button class="pri" onclick="location.reload()">Recargar</button>';
+  }
+})();
+</script>
 </body>
 </html>
