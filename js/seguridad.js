@@ -85,7 +85,7 @@ VIEWS.equipo = {
       <div class="grid g3">${sedes.map(s => { const h = stock(s, TIPO); return `<div class="card">${ilustra(TIPO)}<h3>${s}</h3><p><b>${h}</b> útiles / mínimo ${c.min} ${pill(h < c.min ? 'Bajo mínimo' : 'Suficiente', h < c.min ? 'bad' : 'ok')}</p>${bar(100 * h / (c.min + 6), h < c.min ? 'bad' : 'ok')}</div>`; }).join('')}</div>
       <div class="card">${table(['Serie', 'Sede', 'Compra', 'Última rotación', 'Estado', 'Encargado', ''], items.map(e => {
         const [t, k] = estadoEq(e);
-        return `<tr><td><b>${e.id}</b></td><td>${e.sede}</td><td>${fecha(e.compra)}</td><td>${fecha(e.ultima)}<small>hace ${dias(e.ultima)} días</small></td><td>${pill(t, k)}</td><td>${esc(responsable(e.sede, e.id).nombre)}</td><td class="row"><button class="sm" data-rotar="${e.id}">Rotar</button><button class="sm" data-retirar="${e.id}">Retirar</button></td></tr>`;
+        return `<tr><td><button class="link" data-eq="${e.id}">${e.id}</button></td><td>${e.sede}</td><td>${fecha(e.compra)}</td><td>${fecha(e.ultima)}<small>hace ${dias(e.ultima)} días</small></td><td>${pill(t, k)}</td><td>${esc(responsable(e.sede, e.id).nombre)}</td><td class="row"><button class="sm" data-rotar="${e.id}">Rotar</button><button class="sm" data-retirar="${e.id}">Retirar</button></td></tr>`;
       }))}</div>`;
   },
   bind() {

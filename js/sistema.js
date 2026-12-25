@@ -31,6 +31,11 @@ function pendientes() {
   add(certsPor('bad').length, 'bad', 'certificaciones vencidas', 'certificaciones');
   add(enSede(S.ots).filter(o => o.prio === 'Alta' && o.estado !== 'Terminada').length, 'bad', 'órdenes de mantenimiento de prioridad alta', 'mantenimiento');
   add(enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
+  add(nomActual().estado === 'En revisión' && AUTORIZA.includes(ROL) ? 1 : 0, 'warn', 'nómina por autorizar', 'nomina');
+  const conHuecos = (SEDE === 'Todas' ? SEDES : [SEDE]).filter(huecos);
+  add(conHuecos.reduce((t, s) => t + huecos(s), 0), 'warn', 'turnos sin cubrir esta semana', 'turnos', () => { SEDE = conHuecos[0]; guardaVista(); });
+  const difs = enSede(S.cortes).filter(c => c.dif && !c.rev);
+  if (ROL !== 'Recepción') add(difs.length, 'warn', 'cortes de caja con diferencia', 'caja', () => { SEDE = difs[0].sede; guardaVista(); });
   add(cuentas().filter(c => !c.pagada && c.resta < 0).length, 'warn', 'facturas vencidas', 'pagos');
   add(enSede(S.quejas).filter(q => !q.resp && dias(q.f) > 3).length, 'warn', 'quejas fuera de tiempo', 'calidad');
   add(S.sols.filter(s => s.estado === 'Pendiente' && (SEDE === 'Todas' || S.emps.find(e => e.id === s.emp).sede === SEDE)).length, 'warn', 'solicitudes de vacaciones', 'vacaciones');
@@ -72,7 +77,7 @@ function buscar() {
       add('empleados', 'Empleado', S.emps, e => `${e.nombre} · ${e.id}`, e => ficha(e.id));
       add('socios', 'Socio', S.socios, s => `${s.nombre} · ${s.id}`, s => fichaSocio(s.id));
       add('proveedores', 'Proveedor', S.provs, p => p.razon, p => fichaProv(p.id));
-      add('equipo', 'Equipo', S.eq, e => `${e.id} · ${tr(tipo(e.tipo).n)} · ${e.sede}`, e => { TIPO = e.tipo; SEDE = e.sede; modal(); location.hash === '#equipo' ? render() : location.hash = 'equipo'; });
+      add('equipo', 'Equipo', S.eq, e => `${e.id} · ${tr(tipo(e.tipo).n)} · ${e.sede}`, e => fichaEq(e.id));
     }
     $('#gr').innerHTML = r.map(([t, n], i) => `<div class="check" data-r="${i}" tabindex="0">${esc(n)}<small>${t}</small></div>`).join('') || (q.length > 1 ? '<p>Sin resultados.</p>' : '');
     al('[data-r]', x => r[x.dataset.r][2]()); al('[data-r]', (x, e) => { if (e.key === 'Enter') x.click(); }, 'onkeydown');
@@ -84,7 +89,7 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 /* ---------- Datos ficticios de los módulos ampliados ---------- */
 function completar() {
-  sembrarSolicitudes();
+  sembrarSolicitudes(); prepararControl();
   if (S.socios) return;
   _s = 99;
   const nombre = () => `${pick(NOMBRES)} ${pick(APELLIDOS)} ${pick(APELLIDOS)}`;

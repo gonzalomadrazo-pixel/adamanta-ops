@@ -13,9 +13,9 @@ function recibo(id) {
   const e = S.emps.find(x => x.id === id), c = calc(e), d = new Date(), q = d.getDate() <= 15;
   const ini = new Date(d.getFullYear(), d.getMonth(), q ? 1 : 16), fin = new Date(d.getFullYear(), d.getMonth() + (q ? 0 : 1), q ? 15 : 0);
   documento(`${encabezado('Recibo de nómina', `${e.id}-${iso(fin)}`)}
-  ${datos([['Nombre', e.nombre], ['Puesto', e.puesto], ['Sede', e.sede], ['Periodo', `${fecha(iso(ini))} al ${fecha(iso(fin))}`], ['Fecha de ingreso', fecha(e.alta)], ['Sueldo bruto mensual', mxn(e.bruto)]])}
-  ${table(['Percepciones', 'Importe'], [renglon('Sueldo quincenal', mxn(c.base)), renglon('Bono por desempeño', mxn(c.bono)), renglon('Total percepciones', mxn(c.base + c.bono), 'total')])}
-  ${table(['Deducciones', 'Importe'], [renglon('Descuento por retardos', mxn(c.desc)), renglon('ISR', mxn(c.isr)), renglon('IMSS', mxn(c.imss)), renglon('Total deducciones', mxn(c.desc + c.isr + c.imss), 'total')])}
+  ${datos([['Nombre', e.nombre], ['Puesto', e.puesto], ['Sede', e.sede], ['Periodo', `${fecha(iso(ini))} al ${fecha(iso(fin))}`], ['Fecha de ingreso', fecha(e.alta)], ['Sueldo bruto mensual', mxn(c.mensual)]])}
+  ${table(['Percepciones', 'Importe'], [renglon('Sueldo quincenal', mxn(c.base)), renglon('Bono por desempeño', mxn(c.bono)), ...(c.extra > 0 ? [renglon('Horas extra y bonos', mxn(c.extra))] : []), renglon('Total percepciones', mxn(c.base + c.bono + Math.max(0, c.extra)), 'total')])}
+  ${table(['Deducciones', 'Importe'], [renglon('Descuento por retardos', mxn(c.desc)), renglon('ISR', mxn(c.isr)), renglon('IMSS', mxn(c.imss)), ...(c.extra < 0 ? [renglon('Faltas sin goce', mxn(-c.extra))] : []), ...(c.prestamo ? [renglon('Préstamo', mxn(c.prestamo))] : []), renglon('Total deducciones', mxn(c.desc + c.isr + c.imss + c.prestamo + Math.max(0, -c.extra)), 'total')])}
   <p class="neto">Neto a pagar <b>${mxn(c.neto)}</b></p><p><small>Cálculo ilustrativo. No es un CFDI ni tiene validez fiscal.</small></p>
   ${firmas('Recursos humanos', 'Firma de la persona empleada')}`);
 }

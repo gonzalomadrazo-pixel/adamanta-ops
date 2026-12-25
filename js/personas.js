@@ -20,12 +20,13 @@ const score = e => Math.round(e.kpis.reduce((t, k) => t + Math.min(110, 100 * k.
 const ISR = [[0.01, 0, 1.92], [746.05, 14.32, 6.4], [6332.06, 371.83, 10.88], [11128.02, 893.63, 16], [12935.83, 1182.88, 17.92], [15487.72, 1640.18, 21.36], [31236.50, 5004.12, 23.52], [49233.01, 9236.89, 30], [93993.91, 22665.17, 32], [125325.21, 32691.18, 34], [375975.62, 117912.32, 35]];
 const isr = m => { const [li, cuota, p] = [...ISR].reverse().find(r => m >= r[0]) || ISR[0]; return cuota + (m - li) * p / 100; };
 function calc(e) {
+  const cerrada = nomActual().c?.[e.id]; if (cerrada) return cerrada; /* nómina autorizada: importes congelados */
   const base = e.bruto / 2, s = score(e);
   const bono = s >= 95 ? base * .08 : s >= 88 ? base * .04 : 0;
   const desc = Math.floor(retardosQ(e) / 3) * e.bruto / 30; /* 3 retardos = 1 día */
-  const bruto = base + bono - desc;
-  const imp = isr(bruto * 2) / 2, imss = base * 1.0493 * .02375;
-  return { base, bono, desc, bruto, isr: imp, imss, neto: bruto - imp - imss };
+  const { extra, prestamo } = extrasNom(e), bruto = Math.max(0, base + bono + extra - desc);
+  const imp = bruto ? isr(bruto * 2) / 2 : 0, imss = base * 1.0493 * .02375;
+  return { mensual: e.bruto, base, bono, extra, prestamo, desc, bruto, isr: imp, imss, neto: bruto - imp - imss - prestamo };
 }
 const netoMensual = e => e.bruto - isr(e.bruto) - e.bruto * 1.0493 * .02375;
 
@@ -98,7 +99,7 @@ VIEWS.asistencia = {
 
 function csv() {
   const celda = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-  const rows = [['ID', 'Nombre', 'Puesto', 'Sede', 'Base', 'Bono', 'Descuento', 'ISR', 'IMSS', 'Neto'], ...activos().map(e => { const c = calc(e); return [e.id, e.nombre, e.puesto, e.sede, ...[c.base, c.bono, c.desc, c.isr, c.imss, c.neto].map(n => n.toFixed(2))]; })];
+  const rows = [['ID', 'Nombre', 'Puesto', 'Sede', 'Base', 'Bono', 'Incidencias', 'Descuento', 'ISR', 'IMSS', 'Préstamo', 'Neto'], ...activos().map(e => { const c = calc(e); return [e.id, e.nombre, e.puesto, e.sede, ...[c.base, c.bono, c.extra, c.desc, c.isr, c.imss, c.prestamo, c.neto].map(n => n.toFixed(2))]; })];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(v => celda(tr(String(v)))).join(',')).join('\n')], { type: 'text/csv' }));
   a.download = `nomina-demo-${hoy()}.csv`; a.click(); URL.revokeObjectURL(a.href);
@@ -108,7 +109,7 @@ VIEWS.nomina = {
     const l = activos().map(e => [e, calc(e)]), s = k => l.reduce((t, x) => t + x[1][k], 0);
     return head('Nómina quincenal', 'Base + bono por KPI − retardos − ISR − IMSS. Ilustrativa, no usar para pagos reales.', '<button class="pri" id="csv">Exportar CSV</button>') +
       `<div class="grid g4">${kpi('Percepciones', mxn(s('bruto')))}${kpi('Bonos por desempeño', mxn(s('bono')))}${kpi('ISR + IMSS retenidos', mxn(s('isr') + s('imss')))}${kpi('Neto a dispersar', mxn(s('neto')))}</div>
-      <div class="card">${table(['Persona', 'Base', 'Bono', 'Retardos', 'ISR', 'IMSS', 'Neto'], l.map(([e, c]) => `<tr class="click" data-emp="${e.id}"><td>${esc(e.nombre)}<small>${esc(e.puesto)} · ${e.sede}</small></td><td class="num">${mxn(c.base)}</td><td class="num">${mxn(c.bono)}</td><td class="num">−${mxn(c.desc)}</td><td class="num">−${mxn(c.isr)}</td><td class="num">−${mxn(c.imss)}</td><td class="num"><b>${mxn(c.neto)}</b></td></tr>`))}</div>`;
+      <div class="card">${table(['Persona', 'Base', 'Bono', 'Incidencias', 'Retardos', 'ISR', 'IMSS', 'Neto'], l.map(([e, c]) => `<tr class="click" data-emp="${e.id}"><td>${esc(e.nombre)}<small>${esc(e.puesto)} · ${e.sede}</small></td><td class="num">${mxn(c.base)}</td><td class="num">${mxn(c.bono)}</td><td class="num">${mxn(c.extra - c.prestamo)}</td><td class="num">−${mxn(c.desc)}</td><td class="num">−${mxn(c.isr)}</td><td class="num">−${mxn(c.imss)}</td><td class="num"><b>${mxn(c.neto)}</b></td></tr>`))}</div>`;
   },
   bind() { bindEmp(); $('#csv').onclick = csv; }
 };

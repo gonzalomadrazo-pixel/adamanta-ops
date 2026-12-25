@@ -91,13 +91,13 @@ const equipoBase = VIEWS.equipo.html;
 VIEWS.equipo.html = () => {
   const l = enSede(S.eq).filter(e => estadoEq(e)[1] === 'bad').sort((a, b) => (dias(b.ultima) - tipo(b.tipo).rota) - (dias(a.ultima) - tipo(a.tipo).rota)), t = `<button data-tipo="atender" class="${TIPO === 'atender' ? 'on' : ''}">Por atender (${l.length})</button>`;
   if (TIPO !== 'atender') return equipoBase().replace('<div class="tabs">', `<div class="tabs">${t}`);
-  return head('Equipo y rotación', 'Todo lo vencido, lo más atrasado primero') + `<div class="tabs">${t}${CATALOGO.map(x => `<button data-tipo="${x.id}">${x.n}</button>`).join('')}</div><div class="card">${table(['Serie', 'Equipo', 'Sede', 'Problema', 'Encargado', ''], l.map(e => { const fin = dias(e.compra) >= tipo(e.tipo).vida; return `<tr><td><b>${e.id}</b></td><td>${tipo(e.tipo).n}</td><td>${e.sede}</td><td>${pill(estadoEq(e)[0], 'bad')}<small>${fin ? '' : `${dias(e.ultima) - tipo(e.tipo).rota} días de atraso`}</small></td><td>${esc(responsable(e.sede, e.id).nombre)}</td><td class="row">${fin ? '' : `<button class="sm pri" data-rotar="${e.id}">Rotar</button>`}<button class="sm" data-retirar="${e.id}">Retirar</button></td></tr>`; }))}</div>`;
+  return head('Equipo y rotación', 'Todo lo vencido, lo más atrasado primero') + `<div class="tabs">${t}${CATALOGO.map(x => `<button data-tipo="${x.id}">${x.n}</button>`).join('')}</div><div class="card">${table(['Serie', 'Equipo', 'Sede', 'Problema', 'Encargado', ''], l.map(e => { const fin = dias(e.compra) >= tipo(e.tipo).vida; return `<tr><td><button class="link" data-eq="${e.id}">${e.id}</button></td><td>${tipo(e.tipo).n}</td><td>${e.sede}</td><td>${pill(estadoEq(e)[0], 'bad')}<small>${fin ? '' : `${dias(e.ultima) - tipo(e.tipo).rota} días de atraso`}</small></td><td>${esc(responsable(e.sede, e.id).nombre)}</td><td class="row">${fin ? '' : `<button class="sm pri" data-rotar="${e.id}">Rotar</button>`}<button class="sm" data-retirar="${e.id}">Retirar</button></td></tr>`; }))}</div>`;
 };
 
 /* ---------- Precisión: presencia según el reloj y cobertura de turnos ---------- */
 const minutos = h => +h.slice(0, 2) * 60 + +h.slice(3);
 const enTurno = () => activos().filter(e => { const a = asistencia(e), m = minutos(ahora()); return a.llegada && m >= minutos(a.llegada) && m < minutos(a.turno) + 480; }).length;
-const huecos = sede => { const l = S.emps.filter(e => !e.baja && e.sede === sede); return DIAS.flatMap((_, i) => ['M', 'T'].filter(t => l.filter(e => turnoDe(e, i) === t).length < MIN_TURNO)).length; };
+const huecos = sede => { const l = S.emps.filter(e => !e.baja && e.sede === sede); return DIAS.reduce((n, _, i) => i < hoyIdx() ? n : n + ['M', 'T'].reduce((m, t) => m + Math.max(0, MIN_TURNO - l.filter(e => turnoDe(e, i) === t).length), 0), 0); }; /* personas que faltan de hoy al domingo */
 
 /* La demo no envejece: al volver otro día, todas sus fechas se recorren y tus cambios se conservan */
 function alDia() {

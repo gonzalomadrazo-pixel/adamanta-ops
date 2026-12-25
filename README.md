@@ -31,6 +31,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Idiomas**: español e inglés con el selector ES/EN. Para enlazar directo en inglés usa `?lang=en`.
 
+**Controles**: hoja de vida y etiqueta con código de barras por pieza, corte de caja con arqueo, propuesta de turnos que respeta descansos y nómina con incidencias y autorización que congela el periodo.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente
