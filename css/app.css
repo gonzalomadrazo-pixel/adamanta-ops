@@ -63,3 +63,5 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .aten{display:grid;gap:4px;justify-items:start;text-decoration:none;color:inherit}.aten>b{font:700 34px Jost}
 .kpi{container-type:inline-size}.kpi b{font-size:clamp(17px,13cqi,30px);white-space:nowrap}
 @media(max-width:1350px){.fecha{display:none}}
+.lang{display:flex}.lang button:first-child{border-radius:10px 0 0 10px}.lang button:last-child{border-radius:0 10px 10px 0;border-left:0}.lang .on{background:var(--ink);border-color:var(--ink);color:#fff}
+html[lang=en] .cover::after{content:"DEMO · NOT VALID"}

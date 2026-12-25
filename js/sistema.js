@@ -13,7 +13,7 @@ function resultado(sede) {
 VIEWS.finanzas = {
   html() {
     const sedes = SEDE === 'Todas' ? SEDES : [SEDE], r = sedes.map(s => [s, resultado(s)]), t = k => r.reduce((a, x) => a + x[1][k], 0), m = n => mxn(Math.round(n)).replace('.00', '');
-    const meses = Array.from({ length: 12 }, (_, i) => { const d = new Date(new Date().getFullYear(), new Date().getMonth() - 11 + i, 1), f = i === 11 ? 1 : .74 + i * .021 + hash('mes' + d.getMonth()) % 5 / 100; return [d.toLocaleDateString('es-MX', { month: 'short' }), t('ing') * f]; });
+    const meses = Array.from({ length: 12 }, (_, i) => { const d = new Date(new Date().getFullYear(), new Date().getMonth() - 11 + i, 1), f = i === 11 ? 1 : .74 + i * .021 + hash('mes' + d.getMonth()) % 5 / 100; return [d.toLocaleDateString(LOC(), { month: 'short' }), t('ing') * f]; });
     const max = Math.max(...meses.map(x => x[1])), fila = (n, k, c = '') => `<tr class="${c}"><td>${n}</td>${r.map(x => `<td class="num">${m(x[1][k])}</td>`).join('')}<td class="num"><b>${m(t(k))}</b></td></tr>`;
     return head('Finanzas', 'Estado de resultados mensual estimado, calculado con los socios y la plantilla de la demo') +
       `<div class="grid g4">${kpi('Ingresos', m(t('ing')))}${kpi('Egresos', m(t('egr')))}${kpi('Utilidad operativa', m(t('util')), `${Math.round(100 * t('util') / t('ing'))}% de margen`)}${kpi('Ingreso por socio', m(t('ing') / t('soc')))}</div>
@@ -72,11 +72,11 @@ function buscar() {
     const q = $('#gq').value.trim().toLowerCase(), hit = t => t.toLowerCase().includes(q), r = [];
     if (q.length > 1) {
       const add = (v, tipo, l, txt, fn) => permitido(v) && l.filter(x => hit(txt(x))).slice(0, 5).forEach(x => r.push([tipo, txt(x), () => fn(x)]));
-      MENU.filter(m => m[1] && permitido(m[0]) && hit(m[1])).forEach(m => r.push(['Módulo', m[1], () => { modal(); location.hash = m[0]; }]));
+      MENU.filter(m => m[1] && permitido(m[0]) && (hit(m[1]) || hit(tr(m[1])))).forEach(m => r.push(['Módulo', m[1], () => { modal(); location.hash = m[0]; }]));
       add('empleados', 'Empleado', S.emps, e => `${e.nombre} · ${e.id}`, e => ficha(e.id));
       add('socios', 'Socio', S.socios, s => `${s.nombre} · ${s.id}`, s => fichaSocio(s.id));
       add('proveedores', 'Proveedor', S.provs, p => p.razon, p => fichaProv(p.id));
-      add('equipo', 'Equipo', S.eq, e => `${e.id} · ${tipo(e.tipo).n} · ${e.sede}`, e => { TIPO = e.tipo; SEDE = e.sede; modal(); location.hash === '#equipo' ? render() : location.hash = 'equipo'; });
+      add('equipo', 'Equipo', S.eq, e => `${e.id} · ${tr(tipo(e.tipo).n)} · ${e.sede}`, e => { TIPO = e.tipo; SEDE = e.sede; modal(); location.hash === '#equipo' ? render() : location.hash = 'equipo'; });
     }
     $('#gr').innerHTML = r.map(([t, n], i) => `<div class="check" data-r="${i}" tabindex="0">${esc(n)}<small>${t}</small></div>`).join('') || (q.length > 1 ? '<p>Sin resultados.</p>' : '');
     al('[data-r]', x => r[x.dataset.r][2]()); al('[data-r]', (x, e) => { if (e.key === 'Enter') x.click(); }, 'onkeydown');

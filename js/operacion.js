@@ -37,10 +37,10 @@ VIEWS.turnos = {
     const l = S.emps.filter(e => !e.baja && e.sede === sedeOp()), cob = t => DIAS.map((_, i) => l.filter(e => turnoDe(e, i) === t).length);
     const fila = (n, c) => `<tr class="total"><td>${n}</td>${c.map(x => `<td>${pill(x, x < MIN_TURNO ? 'bad' : 'ok')}</td>`).join('')}</tr>`;
     return head('Turnos de la semana', `${avisoSede()} · clic para cambiar: M matutino, T vespertino, D descanso`) +
-      `<div class="card">${table(['Persona', ...DIAS.map((d, i) => `${d} ${+masDias(lunes(), i).slice(8)}`)], [fila(`Cobertura matutina (mín. ${MIN_TURNO})`, cob('M')), fila(`Cobertura vespertina (mín. ${MIN_TURNO})`, cob('T')), ...l.map(e => `<tr><td>${esc(e.nombre)}<small>${esc(e.puesto)}</small></td>${DIAS.map((_, i) => { const t = turnoDe(e, i); return `<td><button class="turno t${t}" ${t === 'V' ? 'disabled title="Vacaciones"' : `data-t="${e.id}|${i}"`}>${t}</button></td>`; }).join('')}</tr>`)])}</div>`;
+      `<div class="card">${table(['Persona', ...DIAS.map((d, i) => `${d} ${+masDias(lunes(), i).slice(8)}`)], [fila(`Cobertura matutina (mín. ${MIN_TURNO})`, cob('M')), fila(`Cobertura vespertina (mín. ${MIN_TURNO})`, cob('T')), ...l.map(e => `<tr><td>${esc(e.nombre)}<small>${esc(e.puesto)}</small></td>${DIAS.map((_, i) => { const t = turnoDe(e, i); return `<td><button class="turno t${t}" ${t === 'V' ? 'disabled title="Vacaciones"' : `data-t="${e.id}|${i}" data-v="${t}"`}>${t}</button></td>`; }).join('')}</tr>`)])}</div>`;
   },
   bind() {
-    al('[data-t]', x => { S.turnos[x.dataset.t] = { M: 'T', T: 'D', D: 'M' }[x.textContent]; save(); render(); });
+    al('[data-t]', x => { S.turnos[x.dataset.t] = { M: 'T', T: 'D', D: 'M' }[x.dataset.v]; save(); render(); });
   }
 };
 

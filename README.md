@@ -25,6 +25,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Compras**: requisiciones automáticas, orden de compra imprimible, proveedores y cuentas por pagar.
 
+**Idiomas**: español e inglés con el selector ES/EN. Para enlazar directo en inglés usa `?lang=en`.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente

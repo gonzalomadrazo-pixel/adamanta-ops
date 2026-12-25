@@ -38,7 +38,7 @@ function ficha(id) {
   ${e.baja ? '' : `<br><div class="row"><label class="btn">Subir foto<input type="file" accept="image/*" id="ef" hidden></label><button class="pri" id="rec">Recibo de nómina</button><button id="asc">Ascenso o ajuste</button><button id="vac">Programar vacaciones</button><button id="baja">Dar de baja</button></div>`}`);
   if (e.baja) return;
   $('#ef').onchange = ev => foto(ev.target, d => { e.foto = d; setTimeout(() => ficha(id)); });
-  $('#baja').onclick = () => { if (confirm(`¿Dar de baja a ${e.nombre}?`)) { e.baja = hoy(); anotar('Personas', `Baja de ${e.id}`); save(); modal(); render(); } };
+  $('#baja').onclick = () => { if (confirm(tr(`¿Dar de baja a ${e.nombre}?`))) { e.baja = hoy(); anotar('Personas', `Baja de ${e.id}`); save(); modal(); render(); } };
   $('#rec').onclick = () => recibo(id);
   $('#asc').onclick = () => formEmp(e);
   $('#vac').onclick = () => {
@@ -69,7 +69,7 @@ function formEmp(e) {
 }
 
 let Q = '', VERBAJAS = false;
-const tarjetas = () => enSede(S.emps).filter(e => !!e.baja === VERBAJAS && `${e.nombre} ${e.puesto} ${e.id}`.toLowerCase().includes(Q.toLowerCase())).map(e => {
+const tarjetas = () => enSede(S.emps).filter(e => !!e.baja === VERBAJAS && `${e.nombre} ${e.puesto} ${tr(e.puesto)} ${e.id}`.toLowerCase().includes(Q.toLowerCase())).map(e => {
   const a = e.baja ? { estado: 'Baja', k: 'bad' } : asistencia(e);
   return `<div class="card click" data-emp="${e.id}"><div class="who">${avatar(e)}<div><b>${esc(e.nombre)}</b><small>${esc(e.puesto)} · ${e.sede}</small></div></div><p style="margin-top:10px">${pill(a.estado, a.k)} <span class="pill">${antiguedad(e)}</span> <span class="pill">KPI ${score(e)}%</span></p></div>`;
 }).join('') || '<p>Sin resultados.</p>';
@@ -99,7 +99,7 @@ function csv() {
   const celda = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
   const rows = [['ID', 'Nombre', 'Puesto', 'Sede', 'Base', 'Bono', 'Descuento', 'ISR', 'IMSS', 'Neto'], ...activos().map(e => { const c = calc(e); return [e.id, e.nombre, e.puesto, e.sede, ...[c.base, c.bono, c.desc, c.isr, c.imss, c.neto].map(n => n.toFixed(2))]; })];
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(celda).join(',')).join('\n')], { type: 'text/csv' }));
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(v => celda(tr(String(v)))).join(',')).join('\n')], { type: 'text/csv' }));
   a.download = `nomina-demo-${hoy()}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
 VIEWS.nomina = {

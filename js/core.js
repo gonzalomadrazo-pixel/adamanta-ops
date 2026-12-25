@@ -3,7 +3,7 @@ let S, SEDE = 'Todas';
 const VIEWS = {}, $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mxn = n => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
-const fecha = d => new Date(d + 'T12:00').toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+const fecha = d => new Date(d + 'T12:00').toLocaleDateString(LOC(), { day: '2-digit', month: 'short', year: 'numeric' });
 const hoy = () => iso(new Date());
 const dias = d => Math.round((new Date(hoy()) - new Date(d)) / DAY);
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -48,11 +48,12 @@ function render() {
   const v = VIEWS[id];
   const n = { compras: S.reqs.filter(r => r.estado === 'Pendiente').length };
   $('#nav').innerHTML = `<div class="brand">${logo}<div>Adamanta<small>Operación interna</small></div></div>` + MENU.filter(([a, t], i) => t ? permitido(a) : MENU.slice(i + 1, MENU.findIndex((m, j) => j > i && !m[1]) + 1 || undefined).some(m => m[1] && permitido(m[0]))).map(([a, t]) => t ? `<a href="#${a}" class="${a === id ? 'on' : ''}">${t}${n[a] ? `<span class="badge">${n[a]}</span>` : ''}</a>` : `<h4>${a}</h4>`).join('');
-  $('#top').innerHTML = `<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div class="row"><button class="sm" id="gs">Buscar ⌘K</button><label for="rol"><b>Ver como</b></label><select id="rol">${Object.keys(ROLES).map(r => `<option ${r === ROL ? 'selected' : ''}>${r}</option>`).join('')}</select><span class="fecha">${new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="sm" id="reset">Restablecer demo</button></div>`;
+  $('#top').innerHTML = `<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div class="row"><div class="lang" role="group" aria-label="Idioma / Language">${['es', 'en'].map(l => `<button class="sm ${l === LANG ? 'on' : ''}" data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div><button class="sm" id="gs">Buscar ⌘K</button><label for="rol"><b>Ver como</b></label><select id="rol">${Object.keys(ROLES).map(r => `<option ${r === ROL ? 'selected' : ''}>${r}</option>`).join('')}</select><span class="fecha">${new Date().toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="sm" id="reset">Restablecer demo</button></div>`;
   $('#sede').onchange = e => { SEDE = e.target.value; render(); };
   $('#rol').onchange = e => { ROL = e.target.value; render(); };
   $('#gs').onclick = buscar;
-  $('#reset').onclick = () => { if (confirm('¿Borrar tus cambios y regenerar los datos de demostración?')) { S = seed(); autoReq(); completar(); save(); render(); } };
+  al('[data-lang]', x => { idioma(x.dataset.lang); render(); });
+  $('#reset').onclick = () => { if (confirm(tr('¿Borrar tus cambios y regenerar los datos de demostración?'))) { S = seed(); autoReq(); completar(); save(); render(); } };
   $('#view').innerHTML = v.html();
   v.bind?.();
 }
@@ -80,6 +81,7 @@ VIEWS.tablero = {
 };
 
 function start() {
+  idioma(LANG);
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
   if (!S || S.v !== 1) S = seed();
   autoReq(); completar(); save();

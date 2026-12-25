@@ -93,7 +93,7 @@ VIEWS.equipo = {
     document.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { TIPO = b.dataset.tipo; render(); });
     document.querySelectorAll('[data-rotar]').forEach(b => b.onclick = () => { get(b.dataset.rotar).ultima = hoy(); anotar('Equipo', `${b.dataset.rotar} rotado`); save(); render(); toast(`${b.dataset.rotar} rotado y revisado.`); });
     document.querySelectorAll('[data-retirar]').forEach(b => b.onclick = () => {
-      if (!confirm(`¿Retirar ${b.dataset.retirar} de servicio?`)) return;
+      if (!confirm(tr(`¿Retirar ${b.dataset.retirar} de servicio?`))) return;
       get(b.dataset.retirar).estado = 'Retirado'; anotar('Equipo', `${b.dataset.retirar} retirado`);
       const n = autoReq(); save(); render(); toast(n ? 'Stock bajo mínimo: requisición creada automáticamente.' : 'Equipo retirado.');
     });
