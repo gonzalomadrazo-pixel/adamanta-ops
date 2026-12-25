@@ -92,3 +92,5 @@ td.row{display:table-cell;white-space:nowrap}td.row button+button{margin-left:6p
 .form{align-items:start}.form>button{align-self:end}.form select,.form input:not([type=checkbox]){min-height:42px}.cot input{justify-self:start;width:18px;height:18px;accent-color:var(--orange)}.form label.check{align-self:end}
 .semana button.sinc{border-color:var(--bad);background:#FBEDEA}
 .kan button.link{text-align:left;justify-content:flex-start}
+.palanca{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-bottom:14px}.palanca input{grid-column:1/-1;width:100%;accent-color:var(--orange)}
+.palanca input{-webkit-appearance:none;appearance:none;height:6px;padding:0;border:0;border-radius:6px;background:var(--line,#E9E5D6)}.palanca input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--orange);cursor:pointer}.palanca input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--orange)}

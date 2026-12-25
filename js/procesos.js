@@ -56,7 +56,7 @@ function fichaOT(id) {
   const o = otPor(id), fin = o.estado === 'Terminada', inc = S.incidentes.find(i => i.ot === id);
   const gente = S.emps.filter(e => !e.baja && ['Mantenimiento', 'Seguridad', 'Route setting'].includes(e.area)).sort((a, b) => (b.sede === o.sede) - (a.sede === o.sede));
   modal(`<h2>${o.id}</h2><p>${pill(o.estado, fin ? 'ok' : 'warn')} ${otTarde(o) ? pill('Fuera de plazo', 'bad') : ''}</p><p style="margin-top:10px">${esc(o.t)}</p>
-  ${datos([['Sede', o.sede], ['Prioridad', o.prio], ['Abierta el', fecha(o.f)], ['Fecha límite', fecha(masDias(o.f, PLAZO[o.prio]))], ['Origen', inc ? inc.id : o.prev ? 'Plan preventivo' : 'Solicitud'], ['Costo', mxn(o.costo)]])}
+  ${datos([['Sede', o.sede], ['Prioridad', o.prio], ['Abierta el', fecha(o.f)], ['Fecha límite', fecha(masDias(o.f, PLAZO[o.prio]))], ['Origen', inc ? inc.id : o.prev ? 'Plan preventivo' : o.origen || 'Solicitud'], ['Costo', mxn(o.costo)]])}
   ${fin ? `${o.resp ? `<p><span>Responsable</span>: <b>${esc(S.emps.find(e => e.id === o.resp).nombre)}</b></p>` : ''}${o.nota ? `<p><span>Trabajo realizado</span>: <b>${esc(o.nota)}</b></p>` : ''}` : `<form id="f" class="form"><label>Responsable<select name="resp" required><option value="">—</option>${gente.map(e => `<option value="${e.id}" ${o.resp === e.id ? 'selected' : ''}>${esc(e.nombre)} · ${e.sede}</option>`).join('')}</select></label>${o.estado === 'En proceso' ? `<label>Costo real<input type="number" name="costo" min="0" step="0.01" value="${o.costo}" required></label><label>Trabajo realizado<textarea name="nota" rows="3" required></textarea></label>` : ''}<button class="pri">${o.estado === 'Abierta' ? 'Asignar e iniciar' : 'Terminar orden'}</button></form>`}`);
   if (fin) return;
   $('#f').onsubmit = e => {

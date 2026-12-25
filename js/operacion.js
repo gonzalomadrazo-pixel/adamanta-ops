@@ -97,13 +97,3 @@ VIEWS.eventos = {
   html: () => head('Eventos y comunidad', 'Cupo, presupuesto y preparación') + `<div class="grid g3">${enSede(S.eventos).map(e => { const l = Object.values(e.tareas), p = Math.round(100 * l.filter(Boolean).length / l.length); return `<div class="card">${pill(dias(e.f) < 0 ? `En ${-dias(e.f)} días` : dias(e.f) ? 'Realizado' : 'Hoy', 'warn')}<h2 style="margin:8px 0 0">${esc(e.n)}</h2><p>${e.sede} · ${fecha(e.f)}</p><p>Inscripciones <b style="float:right">${e.ins}/${e.cupo}</b></p>${bar(100 * e.ins / e.cupo)}<p>Presupuesto <b style="float:right">${mxn(gastado(e))} de ${mxn(e.pres)}</b></p>${bar(100 * gastado(e) / e.pres, gastado(e) > e.pres ? 'bad' : 'ok')}<p>Preparación <b style="float:right">${p}%</b></p>${Object.entries(e.tareas).map(([t, ok]) => `<label class="check"><input type="checkbox" data-ev="${e.id}|${t}" ${ok ? 'checked' : ''}>${t}</label>`).join('')}<br><button class="sm pri" data-evf="${e.id}">${e.cierre ? 'Ver resultado' : 'Administrar'}</button></div>`; }).join('') || '<p>Sin eventos en esta sede.</p>'}</div>`,
   bind() { al('[data-ev]', x => { const [id, t] = x.dataset.ev.split('|'); S.eventos.find(e => e.id === +id).tareas[t] = x.checked; save(); render(); }, 'onchange'); }
 };
-
-/* ---------- Calidad ---------- */
-VIEWS.calidad = {
-  html() {
-    const l = enSede(S.quejas), ab = l.filter(q => !q.resp), nps = Math.round(SEDES.filter(s => SEDE === 'Todas' || s === SEDE).reduce((t, s) => t + 48 + hash(s + 'nps') % 32, 0) / (SEDE === 'Todas' ? 6 : 1));
-    return head('Calidad y quejas', 'Buzón con compromiso de respuesta de 3 días') + `<div class="grid g4">${kpi('NPS', nps, 'simulado')}${kpi('Sin responder', ab.length)}${kpi('Fuera de tiempo', ab.filter(q => dias(q.f) > 3).length)}</div>
-      <div class="card">${table(['Fecha', 'Sede', 'Tema', 'Comentario', 'Estado', ''], l.map(q => `<tr><td>${fecha(q.f)}</td><td>${q.sede}</td><td>${pill(q.tema)}</td><td>${esc(q.t)}${q.resp ? `<small>Respuesta: ${esc(q.resp)}</small>` : ''}</td><td>${q.resp ? pill('Respondida', 'ok') : pill(dias(q.f) > 3 ? 'Fuera de tiempo' : 'Abierta', dias(q.f) > 3 ? 'bad' : 'warn')}</td><td>${q.resp ? '' : `<button class="sm" data-qj="${S.quejas.indexOf(q)}">Responder</button>`}</td></tr>`))}</div>`;
-  },
-  bind() { al('[data-qj]', x => formulario('Responder', '<label>Respuesta<textarea name="r" rows="4" required></textarea></label>', d => { S.quejas[x.dataset.qj].resp = d.r; anotar('Calidad', 'Comentario respondido'); })); }
-};

@@ -25,7 +25,7 @@ VIEWS.finanzas = {
 /* ---------- Centro de atención: junta lo urgente de todos los módulos ---------- */
 function pendientes() {
   ordenesDeIncidentes(); ordenesPreventivas();
-  const l = [], add = (n, k, t, v, f) => n && l.push({ n, k, t, v, f });
+  const l = [], add = (n, k, t, v, f) => n && l.push({ n, k, t: Array.isArray(t) ? t[+(n > 1)] : t, v, f });
   add(enSede(S.muros).filter(m => dias(m.ultima) > m.cada).length, 'bad', 'zonas de muro con inspección atrasada', 'muros');
   add(enSede(S.eq).filter(e => estadoEq(e)[1] === 'bad').length, 'bad', 'equipos con rotación o vida útil vencida', 'equipo', () => TIPO = 'atender');
   add(cerradas().length, 'bad', 'zonas cerradas por incidente', 'muros');
@@ -36,6 +36,9 @@ function pendientes() {
   add(porJustificar().length, 'warn', 'faltas y retardos de hoy por resolver', 'asistencia');
   add(enSede(S.cands).filter(candLento).length, 'warn', 'candidatos sin avance en más de 10 días', 'reclutamiento');
   add(enSede(S.eventos).filter(evAtrasado).length, 'warn', enSede(S.eventos).filter(evAtrasado).length === 1 ? 'evento de esta semana sin preparación completa' : 'eventos de esta semana sin preparación completa', 'eventos');
+  add(enSede(S.sesiones).filter(s => !s.fin && dias(s.f) >= 0).length, 'warn', ['renovación de zona para terminar', 'renovaciones de zona para terminar'], 'rutas');
+  add(enSede(S.cursos).filter(c => !c.fin && dias(c.f) >= 0).length, 'warn', ['curso por cerrar', 'cursos por cerrar'], 'certificaciones');
+  add(ROL === 'Dirección' && S.corridas.filter(c => c.estado === 'Por autorizar').length, 'warn', ['pago por autorizar', 'pagos por autorizar'], 'pagos');
   add(certsPor('bad').length, 'bad', 'certificaciones vencidas', 'certificaciones');
   add(puedeAprobar() && enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
   add(nomActual().estado === 'En revisión' && AUTORIZA.includes(ROL) ? 1 : 0, 'warn', 'nómina por autorizar', 'nomina');
@@ -97,7 +100,7 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 function completar() {
   sembrarSolicitudes(); prepararControl(); prepararProcesos();
   if (!S.socios) sembrar();
-  prepararComunidad();
+  prepararComunidad(); prepararRutinas();
 }
 function sembrar() {
   _s = 99;

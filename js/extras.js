@@ -43,7 +43,7 @@ VIEWS.vacaciones = {
     return head('Vacaciones', 'Solicitudes por aprobar y calendario de los próximos 30 días') +
       `<div class="card" style="margin-bottom:18px"><h2>Por aprobar (${sols.length})</h2>${table(['Persona', 'Fechas', 'Días', 'Saldo', 'Cobertura', ''], sols.map(([s, e]) => {
         const c = empalmes(e, s.a, s.b);
-        return `<tr><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)} · ${e.sede}</small></div></div></td><td>${fecha(s.a)} – ${fecha(s.b)}</td><td>${largo(s)}</td><td>${Math.max(0, vacDerecho(e) - e.vacUsados)}</td><td>${c.length ? pill(`${c.length} del área fuera`, 'warn') : pill('Sin empalmes', 'ok')}</td><td class="row"><button class="sm pri" data-si="${s.id}">Aprobar</button><button class="sm" data-no="${s.id}">Rechazar</button></td></tr>`;
+        return `<tr><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)} · ${e.sede}</small></div></div></td><td>${fecha(s.a)} – ${fecha(s.b)}</td><td>${largo(s)}</td><td>${Math.max(0, vacDerecho(e) - e.vacUsados)}</td><td>${areaVacia(e, s.a, s.b) ? pill('Área sin nadie', 'bad') : c.length ? pill(`${c.length} del área fuera`, 'warn') : pill('Sin empalmes', 'ok')}</td><td class="row"><button class="sm pri" data-si="${s.id}">Aprobar</button><button class="sm" data-no="${s.id}">Rechazar</button></td></tr>`;
       }))}</div><div class="card scroll"><h2>Calendario</h2><div class="cal"><span></span>${cal.map(d => `<small>${+d.slice(8)}</small>`).join('')}${fuera.map(e => `<span>${esc(e.nombre.split(' ').slice(0, 2).join(' '))}</span>${cal.map(d => `<i class="${d >= e.vac[0] && d <= e.vac[1] ? 'on' : ''}" title="${esc(e.nombre)} · ${fecha(d)}"></i>`).join('')}`).join('')}</div></div>`;
   },
   bind() {
@@ -51,6 +51,7 @@ VIEWS.vacaciones = {
       const s = S.sols.find(x => x.id === +id), e = S.emps.find(x => x.id === s.emp);
       if (ok) {
         if (largo(s) > vacDerecho(e) - e.vacUsados) return toast('Saldo insuficiente.');
+        if (areaVacia(e, s.a, s.b) && ROL !== 'Dirección') return toast('Nadie del área quedaría en la sede: lo debe aprobar Dirección.');
         if (e.vac && e.vac[1] >= hoy()) return toast('Ya tiene vacaciones programadas.');
         e.vac = [s.a, s.b]; e.vacUsados += largo(s);
       }
@@ -70,19 +71,3 @@ function cuentas() {
     return { ...c, p, resta, vence: iso(new Date(new Date(c.f + 'T12:00').getTime() + p.dias * DAY)) };
   });
 }
-VIEWS.pagos = {
-  html() {
-    const l = cuentas().sort((a, b) => !!a.pagada - !!b.pagada || a.resta - b.resta), ab = l.filter(c => !c.pagada);
-    const suma = f => mxn(ab.filter(f).reduce((t, c) => t + c.monto, 0));
-    return head('Cuentas por pagar', 'Cada orden de compra recibida genera su factura · todas las sedes') +
-      `<div class="grid g4">${kpi('Vencido', suma(c => c.resta < 0))}${kpi('Vence en 7 días', suma(c => c.resta >= 0 && c.resta <= 7))}${kpi('Por vencer después', suma(c => c.resta > 7))}</div>
-      <div class="card">${table(['Factura', 'Proveedor', 'Origen', 'Vence', 'Importe', 'Estado', ''], l.map(c => `<tr><td><b>${c.id}</b></td><td>${esc(c.p.razon)}</td><td>${c.oc || 'Gasto recurrente'}</td><td>${fecha(c.vence)}</td><td class="num">${mxn(c.monto)}</td><td>${c.pagada ? pill('Pagada', 'ok') : c.resta < 0 ? pill(`Vencida ${-c.resta} d`, 'bad') : pill(`En ${c.resta} d`, c.resta <= 7 ? 'warn' : '')}</td><td>${c.pagada ? '' : `<button class="sm" data-pagar="${c.id}">Marcar pagada</button>`}</td></tr>`))}</div>`;
-  },
-  bind() {
-    document.querySelectorAll('[data-pagar]').forEach(b => b.onclick = () => {
-      const c = S.cxp.find(x => x.id === b.dataset.pagar), p = S.provs.find(x => x.id === c.prov);
-      if (p.estado !== 'Activo') return toast('El proveedor está en revisión: completa su expediente antes de pagar.');
-      c.pagada = hoy(); anotar('Pagos', `${c.id} pagada`); save(); render();
-    });
-  }
-};

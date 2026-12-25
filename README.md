@@ -37,6 +37,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Comunidad y equipo**: clases con lista de asistencia y coach disponible, vacantes y evaluación de candidatos, eventos con gastos y resultado, faltas que pasan a nómina y OKRs calculados con los datos de cada módulo.
 
+**Rutinas y control**: checklists con fallas que abren órdenes y firma, quejas con responsable y satisfacción, renovación de zonas con grados sugeridos, cursos de certificación, pagos con autorización y simulador financiero.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente
