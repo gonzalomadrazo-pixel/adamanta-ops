@@ -39,6 +39,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Rutinas y control**: checklists con fallas que abren órdenes y firma, quejas con responsable y satisfacción, renovación de zonas con grados sugeridos, cursos de certificación, pagos con autorización y simulador financiero.
 
+**Recorrido guiado**: ocho pasos desde el inicio para conocer lo principal, sin modificar datos.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente
