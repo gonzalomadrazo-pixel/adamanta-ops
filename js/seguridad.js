@@ -107,9 +107,10 @@ VIEWS.compras = {
     const total = rs.filter(r => r.estado !== 'Recibida').reduce((t, r) => t + r.cant * tipo(r.tipo).costo, 0);
     return head('Requisiciones de equipo', 'Se generan solas cuando el inventario útil baja del mínimo') +
       `<div class="grid g4">${['Pendiente', 'Aprobada', 'OC enviada'].map(e => kpi(e, rs.filter(r => r.estado === e).length)).join('')}${kpi('Monto abierto', mxn(total))}</div>
-      <div class="card">${table(['Folio', 'Fecha', 'Sede', 'Artículo', 'Cant.', 'Importe', 'Proveedor', 'Estado', ''], rs.map(r => `<tr><td><b>${r.id}</b></td><td>${fecha(r.f)}</td><td>${r.sede}</td><td>${tipo(r.tipo).n}</td><td class="num">${r.cant}</td><td class="num">${mxn(r.cant * tipo(r.tipo).costo)}</td><td>${esc(S.provs.find(p => p.id === r.prov).razon)}</td><td>${pill(r.estado, r.estado === 'Recibida' ? 'ok' : 'warn')}</td><td>${FLUJO[r.estado] ? `<button class="sm pri" data-av="${r.id}">${{ Pendiente: 'Aprobar', Aprobada: 'Enviar OC', 'OC enviada': 'Recibir' }[r.estado]}</button>` : ''}</td></tr>`))}</div>`;
+      <div class="card">${table(['Folio', 'Fecha', 'Sede', 'Artículo', 'Cant.', 'Importe', 'Proveedor', 'Estado', ''], rs.map(r => `<tr><td><b>${r.id}</b></td><td>${fecha(r.f)}</td><td>${r.sede}</td><td>${tipo(r.tipo).n}</td><td class="num">${r.cant}</td><td class="num">${mxn(r.cant * tipo(r.tipo).costo)}</td><td>${esc(S.provs.find(p => p.id === r.prov).razon)}</td><td>${pill(r.estado, r.estado === 'Recibida' ? 'ok' : 'warn')}</td><td class="row">${r.estado !== 'Pendiente' ? `<button class="sm" data-oc="${r.id}">Ver OC</button>` : ''}${FLUJO[r.estado] ? `<button class="sm pri" data-av="${r.id}">${{ Pendiente: 'Aprobar', Aprobada: 'Enviar OC', 'OC enviada': 'Recibir' }[r.estado]}</button>` : ''}</td></tr>`))}</div>`;
   },
   bind() {
+    document.querySelectorAll('[data-oc]').forEach(b => b.onclick = () => ordenCompra(b.dataset.oc));
     document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
       const r = S.reqs.find(x => x.id === b.dataset.av); r.estado = FLUJO[r.estado];
       if (r.estado === 'Recibida') for (let i = 0; i < r.cant; i++) S.eq.push({ id: `${r.tipo.slice(0, 3).toUpperCase()}-${r.id.slice(3)}-${i + 1}`, tipo: r.tipo, sede: r.sede, compra: hoy(), ultima: hoy(), estado: 'En servicio' });

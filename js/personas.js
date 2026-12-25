@@ -33,10 +33,11 @@ function ficha(id) {
   <div class="facts">${f('Alta', fecha(e.alta))}${f('Baja', e.baja ? fecha(e.baja) : '—')}${f('Antigüedad', antiguedad(e))}${f('Área', e.area)}${f('Bruto mensual', mxn(e.bruto))}${f('Neto mensual aprox.', mxn(netoMensual(e)))}${f('Vacaciones', `${Math.max(0, vacDerecho(e) - e.vacUsados)} de ${vacDerecho(e)} días`)}${f('Desempeño', score(e) + '%')}${f('Retardos en quincena', retardosQ(e))}${f('Teléfono', e.tel)}${f('Correo', e.mail)}${f('Neto esta quincena', e.baja ? '—' : mxn(c.neto))}</div>
   <h3>Historial de puestos y sueldo</h3><div class="time">${[...e.hist].reverse().map(h => `<p><b>${fecha(h.f)}</b> · ${h.nota}<br>${esc(h.puesto)} — ${mxn(h.bruto)} brutos</p>`).join('')}</div>
   <h3>KPIs del trimestre</h3>${table(['KPI', 'Real', 'Meta', 'Avance'], e.kpis.map(k => `<tr><td>${k.n}</td><td class="num">${k.v}</td><td class="num">${k.m}</td><td>${bar(100 * k.v / k.m, k.v >= k.m ? 'ok' : '')}</td></tr>`))}
-  ${e.baja ? '' : `<br><div class="row"><label class="btn">Subir foto<input type="file" accept="image/*" id="ef" hidden></label><button id="asc">Ascenso o ajuste</button><button id="vac">Programar vacaciones</button><button id="baja">Dar de baja</button></div>`}`);
+  ${e.baja ? '' : `<br><div class="row"><label class="btn">Subir foto<input type="file" accept="image/*" id="ef" hidden></label><button class="pri" id="rec">Recibo de nómina</button><button id="asc">Ascenso o ajuste</button><button id="vac">Programar vacaciones</button><button id="baja">Dar de baja</button></div>`}`);
   if (e.baja) return;
   $('#ef').onchange = ev => foto(ev.target, d => { e.foto = d; setTimeout(() => ficha(id)); });
   $('#baja').onclick = () => { if (confirm(`¿Dar de baja a ${e.nombre}?`)) { e.baja = hoy(); save(); modal(); render(); } };
+  $('#rec').onclick = () => recibo(id);
   $('#asc').onclick = () => formEmp(e);
   $('#vac').onclick = () => {
     modal(`<h2>Vacaciones · ${esc(e.nombre)}</h2><form id="f" class="form"><label>Desde<input type="date" name="a" required></label><label>Hasta<input type="date" name="b" required></label><button class="pri">Guardar</button></form>`);

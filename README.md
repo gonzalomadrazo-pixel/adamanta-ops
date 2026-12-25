@@ -17,6 +17,7 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 - **Requisiciones automáticas** al bajar del mínimo (aprobar → OC → recibir)
 - **Recursos humanos**: 100 empleados, alta y baja, historial, vacaciones, asistencia
 - **Nómina quincenal** con bonos, retardos, ISR, IMSS y exportación CSV
+- **Documentos imprimibles**: recibo de nómina y orden de compra, con guardado a PDF
 - **OKRs y KPIs**
 - **Proveedores**: alta, expediente y carátula bancaria
 - **Checklists diarios** con historial de cumplimiento
