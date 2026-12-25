@@ -33,6 +33,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Controles**: hoja de vida y etiqueta con código de barras por pieza, corte de caja con arqueo, propuesta de turnos que respeta descansos y nómina con incidencias y autorización que congela el periodo.
 
+**Procesos**: incidentes con cierre de zona e investigación, mantenimiento preventivo con plazos, compras con comparación de cotizaciones, límite de autorización y entregas parciales, y seguimiento de retención de socios.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente

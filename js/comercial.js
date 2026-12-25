@@ -28,13 +28,15 @@ function fichaSocio(id) {
   const s = S.socios.find(x => x.id === id), [t, k] = estadoSocio(s);
   modal(`<div class="who">${avatar(s, 'lg')}<div><h2 style="margin:0">${esc(s.nombre)}</h2>${s.plan} · ${s.sede}<br>${pill(t, k)} ${pill(s.resp ? 'Responsiva firmada' : 'Sin responsiva', s.resp ? 'ok' : 'bad')} ${riesgo(s) ? pill('Riesgo de baja', 'warn') : ''}</div></div>
   ${datos([['ID', s.id], ['Socio desde', fecha(s.alta)], ['Vence', fecha(s.vence)], ['Última visita', fecha(s.visita)], ['Visitas del mes', s.visitas], ['Nivel', 'V' + s.nivel]])}
-  <div class="row"><button class="pri" id="ren">Cobrar renovación ${mxn(PLANES[s.plan][0])}</button><button id="pau">${s.pausa ? 'Reactivar' : 'Pausar'}</button>${s.resp ? '' : '<button id="resp">Firmar responsiva</button>'}</div>`);
+  ${seguimiento(s)}<br><div class="row"><button class="pri" id="ren">Cobrar renovación ${mxn(PLANES[s.plan][0])}</button><button id="con">Contactar</button><button id="pau">${s.pausa ? 'Reactivar' : 'Pausar'}</button>${s.resp ? '' : '<button id="resp">Firmar responsiva</button>'}</div>`);
   const listo = () => { save(); render(); fichaSocio(id); };
+  $('#con').onclick = () => contactar(id);
   $('#ren').onclick = () => {
-    s.vence = masDias(dias(s.vence) > 0 ? hoy() : s.vence, PLANES[s.plan][1]); s.pausa = false;
+    s.vence = masDias(dias(s.vence) > 0 ? hoy() : s.vence, PLANES[s.plan][1]); s.pausa = false; s.ren = hoy();
     vender(s.sede, [{ n: `Membresía ${s.plan}`, precio: PLANES[s.plan][0], c: 1 }], 'Tarjeta', s.nombre); listo(); toast('Membresía renovada y cobrada.');
   };
-  $('#pau').onclick = () => { s.pausa = !s.pausa; anotar('Socios', `${s.id} ${s.pausa ? 'pausada' : 'reactivada'}`); listo(); };
+  $('#pau').onclick = () => { if (s.pausa) { if (s.pausaDe) s.vence = masDias(s.vence, dias(s.pausaDe)); s.pausaDe = null; } else s.pausaDe = hoy(); /* los días en pausa no se pierden */
+    s.pausa = !s.pausa; anotar('Socios', `${s.id} ${s.pausa ? 'pausada' : 'reactivada'}`); listo(); };
   if (!s.resp) $('#resp').onclick = () => { s.resp = true; anotar('Socios', `Responsiva firmada ${s.id}`); listo(); };
 }
 
@@ -94,7 +96,7 @@ VIEWS.acceso = {
 };
 
 /* ---------- Punto de venta ---------- */
-const ventasHoy = sede => S.ventas.filter(v => v.f === hoy() && v.sede === sede && v.h <= ahora());
+const ventasHoy = sede => S.ventas.filter(v => v.f === hoy() && v.sede === sede && !v.cancelada && v.h <= ahora());
 const PRODUCTOS = [['dia', 'Pase de día', 280], ['intro', 'Clase introductoria', 360], ['renta', 'Renta de equipo', 70], ['magnesia', 'Magnesia 200 g', 190, 1], ['bolsa', 'Bolsa de magnesia', 420, 1], ['cinta', 'Cinta para dedos', 85, 1], ['cepillo', 'Cepillo para presas', 140, 1], ['playera', 'Playera', 390, 1], ['cafe', 'Café', 55, 1], ['barra', 'Barra energética', 48, 1], ['agua', 'Agua mineral', 35, 1]].map(([id, n, precio, inv]) => ({ id, n, precio, inv }));
 let CARRITO = {};
 VIEWS.caja = {
@@ -111,7 +113,7 @@ VIEWS.caja = {
     const sede = sedeOp();
     al('[data-add]', x => { CARRITO[x.dataset.add] = (CARRITO[x.dataset.add] || 0) + 1; render(); });
     al('[data-quita]', x => { if (!--CARRITO[x.dataset.quita]) delete CARRITO[x.dataset.quita]; render(); });
-    al('[data-tk]', x => ticket(S.ventas.find(v => v.id === x.dataset.tk)));
+    al('[data-tk]', x => verTicket(S.ventas.find(v => v.id === x.dataset.tk)));
     al('[data-cobra]', x => {
       const items = Object.entries(CARRITO).map(([id, c]) => { const p = PRODUCTOS.find(q => q.id === id); return { id, n: p.n, precio: p.precio, c, inv: p.inv }; });
       if (items.some(i => i.inv && S.tienda[sede][i.id] < i.c)) return toast('No hay existencias suficientes en esta sede.');

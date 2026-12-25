@@ -6,7 +6,7 @@ function resultado(sede) {
   const otros = memb * (.24 + hash(sede) % 8 / 100); /* pases, clases y tienda: estimado */
   const nomina = S.emps.filter(e => !e.baja && e.sede === sede).reduce((t, e) => t + e.bruto, 0) * 1.28;
   const serv = 24000 + hash(sede + 's') % 14000;
-  const mant = S.ots.filter(o => o.sede === sede && dias(o.f) <= 30).reduce((t, o) => t + o.costo, 0) + S.reqs.filter(r => r.sede === sede && r.estado === 'Recibida' && dias(r.f) <= 30).reduce((t, r) => t + r.cant * tipo(r.tipo).costo, 0);
+  const mant = S.ots.filter(o => o.sede === sede && dias(o.f) <= 30).reduce((t, o) => t + o.costo, 0) + S.reqs.filter(r => r.sede === sede && r.estado === 'Recibida' && dias(r.f) <= 30).reduce((t, r) => t + (r.ok ?? r.cant) * precioReq(r), 0);
   const ing = memb + otros, egr = nomina + RENTA[sede] + serv + mant;
   return { soc: soc.length, memb, otros, ing, nomina, renta: RENTA[sede], serv, mant, egr, util: ing - egr };
 }
@@ -24,13 +24,16 @@ VIEWS.finanzas = {
 
 /* ---------- Centro de atención: junta lo urgente de todos los módulos ---------- */
 function pendientes() {
-  ordenesDeIncidentes();
+  ordenesDeIncidentes(); ordenesPreventivas();
   const l = [], add = (n, k, t, v, f) => n && l.push({ n, k, t, v, f });
   add(enSede(S.muros).filter(m => dias(m.ultima) > m.cada).length, 'bad', 'zonas de muro con inspección atrasada', 'muros');
   add(enSede(S.eq).filter(e => estadoEq(e)[1] === 'bad').length, 'bad', 'equipos con rotación o vida útil vencida', 'equipo', () => TIPO = 'atender');
+  add(cerradas().length, 'bad', 'zonas cerradas por incidente', 'muros');
+  add(porInvestigar().length, 'warn', 'incidentes por investigar y cerrar', 'muros');
+  add(enSede(S.ots).filter(otTarde).length, 'bad', 'órdenes de trabajo fuera de plazo', 'mantenimiento');
+  add(enSede(S.reqs).filter(ocTarde).length, 'warn', 'entregas de proveedor atrasadas', 'compras');
   add(certsPor('bad').length, 'bad', 'certificaciones vencidas', 'certificaciones');
-  add(enSede(S.ots).filter(o => o.prio === 'Alta' && o.estado !== 'Terminada').length, 'bad', 'órdenes de mantenimiento de prioridad alta', 'mantenimiento');
-  add(enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
+  add(puedeAprobar() && enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
   add(nomActual().estado === 'En revisión' && AUTORIZA.includes(ROL) ? 1 : 0, 'warn', 'nómina por autorizar', 'nomina');
   const conHuecos = (SEDE === 'Todas' ? SEDES : [SEDE]).filter(huecos);
   add(conHuecos.reduce((t, s) => t + huecos(s), 0), 'warn', 'turnos sin cubrir esta semana', 'turnos', () => { SEDE = conHuecos[0]; guardaVista(); });
@@ -40,8 +43,7 @@ function pendientes() {
   add(enSede(S.quejas).filter(q => !q.resp && dias(q.f) > 3).length, 'warn', 'quejas fuera de tiempo', 'calidad');
   add(S.sols.filter(s => s.estado === 'Pendiente' && (SEDE === 'Todas' || S.emps.find(e => e.id === s.emp).sede === SEDE)).length, 'warn', 'solicitudes de vacaciones', 'vacaciones');
   add(enSede(S.rutas).filter(r => !r.retirada && dias(r.f) > VIDA_RUTA).length, 'warn', 'problemas por renovar', 'rutas');
-  add(enSede(S.socios).filter(FILTROS['Por vencer']).length, '', 'membresías por vencer en 7 días', 'socios', () => { FS = 'Por vencer'; QS = ''; });
-  add(enSede(S.socios).filter(riesgo).length, '', 'socios en riesgo de baja', 'socios', () => { FS = 'Riesgo de baja'; QS = ''; });
+  add(enSede(S.socios).filter(FILTROS['Por contactar']).length, '', 'socios por contactar, en riesgo o por vencer', 'socios', () => { FS = 'Por contactar'; QS = ''; });
   return l.filter(x => permitido(x.v));
 }
 /* ---------- Bitácora ---------- */
@@ -89,7 +91,7 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 /* ---------- Datos ficticios de los módulos ampliados ---------- */
 function completar() {
-  sembrarSolicitudes(); prepararControl();
+  sembrarSolicitudes(); prepararControl(); prepararProcesos();
   if (S.socios) return;
   _s = 99;
   const nombre = () => `${pick(NOMBRES)} ${pick(APELLIDOS)} ${pick(APELLIDOS)}`;

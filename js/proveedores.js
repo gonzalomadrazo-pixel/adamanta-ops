@@ -3,7 +3,7 @@ const docsOk = p => Object.values(p.docs).filter(Boolean).length;
 function fichaProv(id) {
   const p = S.provs.find(x => x.id === id);
   modal(`<h2>${esc(p.razon)}</h2><p>${pill(p.estado, p.estado === 'Activo' ? 'ok' : 'warn')} <span class="pill">${p.id}</span></p>
-  <div class="facts">${[['RFC (ficticio)', p.rfc], ['Contacto', p.contacto], ['Correo', p.mail], ['Días de crédito', p.dias], ['Categoría', p.categoria]].map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>
+  <div class="facts">${[['RFC (ficticio)', p.rfc], ['Contacto', p.contacto], ['Correo', p.mail], ['Días de crédito', p.dias], ['Categoría', p.categoria], ['Entregas a tiempo', calif(p).t + '%'], ['Calidad de piezas', calif(p).q + '%'], ['Entregas evaluadas', calif(p).n]].map(([l, v]) => `<div><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>
   <h3>Expediente</h3>${Object.entries(p.docs).map(([d, ok]) => `<label class="check"><input type="checkbox" data-doc="${esc(d)}" ${ok ? 'checked' : ''}>${esc(d)}</label>`).join('')}
   <br><h3>Carátula bancaria</h3><div class="cover"><h2>${esc(p.banco)}</h2><p>Carátula de estado de cuenta · ${fecha(hoy())}</p><br><p>Titular: <b>${esc(p.razon)}</b><br>RFC: ${esc(p.rfc)}<br>Cuenta: ${esc(p.cuenta)}<br>CLABE: <b>${esc(p.clabe)}</b><br>Moneda: MXN</p></div>
   <br><button class="pri" id="act">Aprobar proveedor</button>`);
@@ -16,7 +16,7 @@ function fichaProv(id) {
 
 VIEWS.proveedores = {
   html: () => head('Proveedores', 'Alta, expediente fiscal y datos bancarios (todo ficticio)', '<button class="pri" id="np">Alta de proveedor</button>') +
-    `<div class="card">${table(['Razón social', 'RFC', 'Categoría', 'Banco', 'Expediente', 'Estado'], S.provs.map(p => `<tr class="click" data-prov="${p.id}"><td><b>${esc(p.razon)}</b><small>${esc(p.contacto)}</small></td><td>${esc(p.rfc)}</td><td>${esc(p.categoria)}</td><td>${esc(p.banco)}<small>CLABE ···${esc(p.clabe.slice(-4))}</small></td><td>${docsOk(p)}/4 ${bar(docsOk(p) * 25, 'ok')}</td><td>${pill(p.estado, p.estado === 'Activo' ? 'ok' : 'warn')}</td></tr>`))}</div>`,
+    `<div class="card">${table(['Razón social', 'RFC', 'Categoría', 'Banco', 'Expediente', 'Calificación', 'Estado'], S.provs.map(p => `<tr class="click" data-prov="${p.id}"><td><b>${esc(p.razon)}</b><small>${esc(p.contacto)}</small></td><td>${esc(p.rfc)}</td><td>${esc(p.categoria)}</td><td>${esc(p.banco)}<small>CLABE ···${esc(p.clabe.slice(-4))}</small></td><td>${docsOk(p)}/4 ${bar(docsOk(p) * 25, 'ok')}</td><td>${calif(p).s}%</td><td>${pill(p.estado, p.estado === 'Activo' ? 'ok' : 'warn')}</td></tr>`))}</div>`,
   bind() {
     document.querySelectorAll('[data-prov]').forEach(r => r.onclick = () => fichaProv(r.dataset.prov));
     $('#np').onclick = () => {

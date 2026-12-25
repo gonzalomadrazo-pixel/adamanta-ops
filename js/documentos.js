@@ -21,10 +21,10 @@ function recibo(id) {
 }
 
 function ordenCompra(id) {
-  const r = S.reqs.find(x => x.id === id), p = S.provs.find(x => x.id === r.prov), c = tipo(r.tipo), sub = r.cant * c.costo;
+  const r = S.reqs.find(x => x.id === id), p = S.provs.find(x => x.id === r.prov), c = tipo(r.tipo), sub = r.cant * precioReq(r);
   documento(`${encabezado('Orden de compra', r.id.replace('RQ', 'OC'))}
-  ${datos([['Proveedor', p.razon], ['RFC (ficticio)', p.rfc], ['Contacto', p.contacto], ['Correo', p.mail], ['Entregar en', `Sede ${r.sede}`], ['Condiciones', `Crédito a ${p.dias} días`], ['Requisición', `${r.id} del ${fecha(r.f)}`], ['Estado', r.estado]])}
-  ${table(['Artículo', 'Cantidad', 'Precio unitario', 'Importe'], [`<tr><td>${c.n}</td><td class="num">${r.cant}</td><td class="num">${mxn(c.costo)}</td><td class="num">${mxn(sub)}</td></tr>`])}
+  ${datos([['Proveedor', p.razon], ['RFC (ficticio)', p.rfc], ['Contacto', p.contacto], ['Correo', p.mail], ['Entregar en', `Sede ${r.sede}`], ['Condiciones', `Crédito a ${p.dias} días`], ['Requisición', `${r.id} del ${fecha(r.f)}`], ['Estado', r.estado], ...(r.entrega ? [['Entrega prometida', fecha(r.entrega)]] : []), ...(r.aprobo ? [['Aprobó', r.aprobo]] : [])])}
+  ${table(['Artículo', 'Cantidad', 'Precio unitario', 'Importe'], [`<tr><td>${c.n}</td><td class="num">${r.cant}</td><td class="num">${mxn(precioReq(r))}</td><td class="num">${mxn(sub)}</td></tr>`])}
   <table class="totales"><tbody>${renglon('Subtotal', mxn(sub))}${renglon('IVA 16%', mxn(sub * .16))}${renglon('Total MXN', mxn(sub * 1.16), 'total')}</tbody></table>
   ${firmas('Solicita · Seguridad', 'Autoriza · Administración')}`);
 }

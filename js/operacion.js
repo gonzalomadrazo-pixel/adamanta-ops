@@ -71,17 +71,12 @@ function ordenesDeIncidentes() {
 }
 VIEWS.mantenimiento = {
   html() {
-    ordenesDeIncidentes(); const l = enSede(S.ots);
+    ordenesDeIncidentes(); ordenesPreventivas(); const l = enSede(S.ots);
     return head('Mantenimiento', 'Los incidentes de seguridad crean su orden de trabajo automáticamente', '<button class="pri" id="not">Nueva orden</button>') +
       `<div class="grid g4">${kpi('Abiertas', l.filter(o => o.estado !== 'Terminada').length)}${kpi('Prioridad alta', l.filter(o => o.prio === 'Alta' && o.estado !== 'Terminada').length)}${kpi('Costo acumulado', mxn(l.reduce((t, o) => t + o.costo, 0)))}</div>` +
-      kanban(OT, l, o => `<b>${o.id}</b> ${pill(o.prio, o.prio === 'Alta' ? 'bad' : o.prio === 'Media' ? 'warn' : '')}<p>${esc(o.t)}</p><small>${o.sede} · hace ${dias(o.f)} d${o.deInc ? ' · de incidente' : ''}${o.costo ? ' · ' + mxn(o.costo) : ''}</small>`);
+      kanban(OT, l, o => `<button class="link" data-ot="${o.id}">${o.id}</button> ${pill(o.prio, o.prio === 'Alta' ? 'bad' : o.prio === 'Media' ? 'warn' : '')} ${otTarde(o) ? pill('Fuera de plazo', 'bad') : ''}<p>${esc(o.t)}</p><small>${o.sede} · hace ${dias(o.f)} d${o.deInc ? ' · de incidente' : o.prev ? ' · preventivo' : ''}${o.costo ? ' · ' + mxn(o.costo) : ''}</small>${o.resp ? `<small>${esc(S.emps.find(e => e.id === o.resp).nombre)}</small>` : ''}`);
   },
   bind() {
-    al('[data-mueve]', x => {
-      const o = S.ots.find(y => y.id === x.dataset.mueve); o.estado = OT[OT.indexOf(o.estado) + 1];
-      if (o.estado === 'Terminada') S.incidentes.filter(i => i.ot === o.id).forEach(i => i.estado = 'Cerrado');
-      anotar('Mantenimiento', `${o.id}: ${o.estado}`); save(); render();
-    });
     $('#not').onclick = () => formulario('Nueva orden de trabajo', `<label>Trabajo<input name="t" required></label><label>Sede<select name="sede">${opciones(SEDES, sedeOp())}</select></label><label>Prioridad<select name="prio">${opciones(['Baja', 'Media', 'Alta'])}</select></label><label>Costo estimado<input name="costo" type="number" min="0" value="0"></label>`, d => {
       S.ots.unshift({ ...d, id: 'OT-' + String(S.ots.length + 1).padStart(4, '0'), costo: +d.costo, estado: 'Abierta', f: hoy() });
     });

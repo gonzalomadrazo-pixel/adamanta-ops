@@ -15,7 +15,7 @@ const mapa = sede => `<div class="card"><h3>Plano · ${sede}</h3><svg viewBox="0
   const atras = dias(m.ultima) > m.cada, pronto = !atras && dias(m.ultima) >= m.cada - 2;
   const [, , pts] = ZONAS[i % 4], xy = pts.split(' ').map(p => p.split(',').map(Number));
   const cx = xy.reduce((t, p) => t + p[0], 0) / 4, cy = xy.reduce((t, p) => t + p[1], 0) / 4;
-  return `<g data-zona="${m.id}" tabindex="0" class="${atras ? 'bad' : pronto ? 'warn' : 'ok'}"><title>${m.zona}: última inspección ${fecha(m.ultima)}</title><polygon points="${pts}"/><text x="${cx}" y="${cy - 4}">${m.zona}</text><text x="${cx}" y="${cy + 14}" class="sub">${atras ? '! Atrasada' : pronto ? '• Toca pronto' : '✓ Al día'}</text></g>`;
+  return `<g data-zona="${m.id}" tabindex="0" class="${m.cerrada || atras ? 'bad' : pronto ? 'warn' : 'ok'}"><title>${m.zona}: última inspección ${fecha(m.ultima)}</title><polygon points="${pts}"/><text x="${cx}" y="${cy - 4}">${m.zona}</text><text x="${cx}" y="${cy + 14}" class="sub">${m.cerrada ? '✕ Cerrada' : atras ? '! Atrasada' : pronto ? '• Toca pronto' : '✓ Al día'}</text></g>`;
 }).join('')}</svg></div>`;
 const murosBase = VIEWS.muros.html, murosBind = VIEWS.muros.bind;
 VIEWS.muros.html = () => murosBase().replace('<div class="grid g3">', `<div class="grid g2">${(SEDE === 'Todas' ? SEDES : [SEDE]).map(mapa).join('')}</div><div class="grid g3">`);
@@ -64,7 +64,7 @@ VIEWS.vacaciones = {
 /* ---------- Cuentas por pagar: facturas de ejemplo + órdenes recibidas ---------- */
 function cuentas() {
   S.cxp ||= [[0, 18450, 38], [8, 6200, 33], [7, 12900, 12], [2, 84000, 41], [10, 9800, 3], [9, 4350, 27]].map(([p, m, d], i) => ({ id: 'F-' + (1001 + i), prov: S.provs[p].id, monto: m, f: ago(d), pagada: null }));
-  S.reqs.filter(r => r.estado === 'Recibida' && !S.cxp.some(c => c.oc === r.id)).forEach(r => S.cxp.push({ id: 'F-' + (1001 + S.cxp.length), oc: r.id, prov: r.prov, monto: r.cant * tipo(r.tipo).costo * 1.16, f: hoy(), pagada: null }));
+  S.reqs.filter(r => r.estado === 'Recibida' && !S.cxp.some(c => c.oc === r.id)).forEach(r => S.cxp.push({ id: 'F-' + (1001 + S.cxp.length), oc: r.id, prov: r.prov, monto: (r.ok ?? r.cant) * precioReq(r) * 1.16, f: hoy(), pagada: null }));
   return S.cxp.map(c => {
     const p = S.provs.find(x => x.id === c.prov), resta = p.dias - dias(c.f);
     return { ...c, p, resta, vence: iso(new Date(new Date(c.f + 'T12:00').getTime() + p.dias * DAY)) };
