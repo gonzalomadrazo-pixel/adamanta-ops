@@ -1,5 +1,7 @@
 # Adamanta Ops · Demo
 
+> **Demostración.** Marca Adamanta usada con autorización. Toda la información es ficticia y no refleja la operación real de la empresa.
+
 Suite de operación interna para una cadena de gimnasios de escalada. **Todos los datos son ficticios**: personas, sueldos, proveedores, RFC, cuentas, CLABE, inventario e incidentes se generan en el navegador.
 
 ![Tablero](docs/tablero.png)
