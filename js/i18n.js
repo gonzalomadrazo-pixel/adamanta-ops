@@ -1319,7 +1319,7 @@ const EN_REGEX = [
   [/^Clase creada con (.+)\.$/, 'Class created with $1.'], [/^! (.+)$/, m => EN[m[1]] ? `! ${EN[m[1]]}` : null],
   [/^Cierra (\S+) y abre (\S+)$/, m => `Closes ${tr(m[1])}, opens ${tr(m[2])}`],
   [/^· (.+)$/, m => `· ${tr(m[1])}`], [/^(.+) — (\S+) brutos$/, m => `${tr(m[1])} — ${m[2]} gross`],
-  [/^(\d+) (\D.*)$/, m => EN[m[2]] || traducir(m[2]) ? `${m[1]} ${tr(m[2])}` : null], [/^(Lun|Mar|Mié|Jue|Vie|Sáb|Dom) ([\d:]+)$/, m => `${EN[m[1]]} ${m[2]}`],
+  [/^(\d+) ([^\d·][^·]*)$/, m => EN[m[2]] || traducir(m[2]) ? `${m[1]} ${tr(m[2])}` : null], [/^(Lun|Mar|Mié|Jue|Vie|Sáb|Dom) ([\d:]+)$/, m => `${EN[m[1]]} ${m[2]}`],
   [/^¿Dar de baja a (.+)\?$/, 'Terminate $1?'], [/^(.+) ya es (\S+)\.$/, '$1 is now $2.'], [/^Todo lo que pide acción hoy para el rol (.+)$/, m => `Everything that needs action today for the ${tr(m[1])} role`],
   [/^(\S+) en (.+)$/, m => /\d/.test(m[1]) && EN[m[2]] ? `${m[1]} in ${tr(m[2])}` : null]
 ];
@@ -1347,6 +1347,7 @@ function traducir(t) {
   return null;
 }
 function traducirNodo(n) {
+  if ((n.nodeType === 1 ? n : n.parentElement)?.closest('[data-crudo]')) return; /* ya viene en el idioma elegido: 'Mar' es marzo, no martes */
   if (n.nodeType === 3) {
     const p = n.parentElement; if (!p || p.closest('script,style,textarea')) return;
     if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.value = n.data.trim();

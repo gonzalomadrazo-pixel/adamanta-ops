@@ -17,7 +17,7 @@ VIEWS.finanzas = {
     const max = Math.max(...meses.map(x => x[1])), fila = (n, k, c = '') => `<tr class="${c}"><td>${n}</td>${r.map(x => `<td class="num">${m(x[1][k])}</td>`).join('')}<td class="num"><b>${m(t(k))}</b></td></tr>`;
     return head('Finanzas', 'Estado de resultados mensual estimado, calculado con los socios y la plantilla de la demo') +
       `<div class="grid g4">${kpi('Ingresos', m(t('ing')))}${kpi('Egresos', m(t('egr')))}${kpi('Utilidad operativa', m(t('util')), `${Math.round(100 * t('util') / t('ing'))}% de margen`)}${kpi('Ingreso por socio', m(t('ing') / t('soc')))}</div>
-      <div class="card" style="margin-bottom:18px"><h2>Ingresos, últimos 12 meses (historia simulada)</h2><div class="cols">${meses.map(([n, v], i) => `<div title="${n}: ${m(v)}">${i === 0 || i === 11 ? `<b>${(v / 1e6).toFixed(1)} M</b>` : ''}<i style="height:${130 * v / max}px"></i><small>${n}</small></div>`).join('')}</div></div>
+      <div class="card" style="margin-bottom:18px"><h2>Ingresos, últimos 12 meses (historia simulada)</h2><div class="cols">${meses.map(([n, v], i) => `<div data-crudo title="${n}: ${m(v)}">${i === 0 || i === 11 ? `<b>${(v / 1e6).toFixed(1)} M</b>` : ''}<i style="height:${130 * v / max}px"></i><small>${n}</small></div>`).join('')}</div></div>
       <div class="card">${table(['Concepto', ...sedes, 'Total'], [fila('Membresías', 'memb'), fila('Pases, clases y tienda', 'otros'), fila('Ingresos', 'ing', 'total'), fila('Nómina y cargas (28%)', 'nomina'), fila('Renta', 'renta'), fila('Servicios', 'serv'), fila('Equipo y mantenimiento', 'mant'), fila('Egresos', 'egr', 'total'), fila('Utilidad operativa', 'util', 'total')])}</div>`;
   }
 };
