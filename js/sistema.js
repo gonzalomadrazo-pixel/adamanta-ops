@@ -25,9 +25,9 @@ VIEWS.finanzas = {
 /* ---------- Centro de atención: junta lo urgente de todos los módulos ---------- */
 function pendientes() {
   ordenesDeIncidentes();
-  const l = [], add = (n, k, t, v) => n && l.push({ n, k, t, v });
+  const l = [], add = (n, k, t, v, f) => n && l.push({ n, k, t, v, f });
   add(enSede(S.muros).filter(m => dias(m.ultima) > m.cada).length, 'bad', 'zonas de muro con inspección atrasada', 'muros');
-  add(enSede(S.eq).filter(e => estadoEq(e)[1] === 'bad').length, 'bad', 'equipos con rotación o vida útil vencida', 'equipo');
+  add(enSede(S.eq).filter(e => estadoEq(e)[1] === 'bad').length, 'bad', 'equipos con rotación o vida útil vencida', 'equipo', () => TIPO = 'atender');
   add(certsPor('bad').length, 'bad', 'certificaciones vencidas', 'certificaciones');
   add(enSede(S.ots).filter(o => o.prio === 'Alta' && o.estado !== 'Terminada').length, 'bad', 'órdenes de mantenimiento de prioridad alta', 'mantenimiento');
   add(enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
@@ -35,14 +35,10 @@ function pendientes() {
   add(enSede(S.quejas).filter(q => !q.resp && dias(q.f) > 3).length, 'warn', 'quejas fuera de tiempo', 'calidad');
   add(S.sols.filter(s => s.estado === 'Pendiente' && (SEDE === 'Todas' || S.emps.find(e => e.id === s.emp).sede === SEDE)).length, 'warn', 'solicitudes de vacaciones', 'vacaciones');
   add(enSede(S.rutas).filter(r => !r.retirada && dias(r.f) > VIDA_RUTA).length, 'warn', 'problemas por renovar', 'rutas');
-  add(enSede(S.socios).filter(FILTROS['Por vencer']).length, '', 'membresías por vencer en 7 días', 'socios');
-  add(enSede(S.socios).filter(riesgo).length, '', 'socios en riesgo de baja', 'socios');
+  add(enSede(S.socios).filter(FILTROS['Por vencer']).length, '', 'membresías por vencer en 7 días', 'socios', () => { FS = 'Por vencer'; QS = ''; });
+  add(enSede(S.socios).filter(riesgo).length, '', 'socios en riesgo de baja', 'socios', () => { FS = 'Riesgo de baja'; QS = ''; });
   return l.filter(x => permitido(x.v));
 }
-VIEWS.atencion = {
-  html: () => head('Centro de atención', `Todo lo que pide acción hoy para el rol ${ROL}`) + `<div class="grid g3">${pendientes().map(p => `<a class="card click aten" href="#${p.v}"><b>${p.n}</b><span>${p.t}</span>${pill(p.k === 'bad' ? '! Urgente' : p.k === 'warn' ? 'Pendiente' : 'Oportunidad', p.k)}</a>`).join('') || '<p>Todo en orden.</p>'}</div>`
-};
-
 /* ---------- Bitácora ---------- */
 VIEWS.bitacora = {
   html: () => head('Bitácora', 'Acciones registradas en este navegador, últimas 300') + `<div class="card">${table(['Fecha', 'Rol', 'Módulo', 'Acción'], S.log.map(l => `<tr><td>${fecha(l.f)} ${l.h}</td><td>${esc(l.rol)}</td><td>${pill(l.modulo)}</td><td>${esc(l.t)}</td></tr>`))}</div>`

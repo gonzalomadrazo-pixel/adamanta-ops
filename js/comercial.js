@@ -1,6 +1,6 @@
 /* ---------- Socios, acceso, punto de venta y clases ---------- */
 const sedeOp = () => SEDE === 'Todas' ? SEDES[0] : SEDE;
-const avisoSede = () => `${sedeOp()}${SEDE === 'Todas' ? ' (elige otra sede arriba)' : ''}`;
+const avisoSede = () => sedeOp();
 const ahora = () => new Date().toTimeString().slice(0, 5);
 const opciones = (l, sel) => l.map(o => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('');
 const al = (sel, fn, ev = 'onclick') => document.querySelectorAll(sel).forEach(x => x[ev] = e => fn(x, e));
@@ -66,7 +66,7 @@ VIEWS.socios = {
 
 /* ---------- Acceso ---------- */
 const AFORO = 120;
-const dentro = sede => S.accesos.filter(a => a.f === hoy() && a.sede === sede && !a.salida);
+const dentro = sede => S.accesos.filter(a => a.f === hoy() && a.sede === sede && !a.salida && a.h <= ahora());
 let QA = '';
 const buscarAcceso = () => QA.length < 2 ? '<p>Escribe al menos dos letras.</p>' : S.socios.filter(s => `${s.nombre} ${s.id}`.toLowerCase().includes(QA.toLowerCase())).slice(0, 6).map(s => `<div class="check"><div class="who">${avatar(s)}<div>${esc(s.nombre)}<small style="margin:0">${s.id} · ${s.plan}</small></div></div><span style="margin-left:auto">${pill(...estadoSocio(s))}</span><button class="sm pri" data-entra="${s.id}">Dar acceso</button></div>`).join('') || '<p>Sin resultados.</p>';
 function bindAcceso() {
@@ -94,12 +94,13 @@ VIEWS.acceso = {
 };
 
 /* ---------- Punto de venta ---------- */
+const ventasHoy = sede => S.ventas.filter(v => v.f === hoy() && v.sede === sede && v.h <= ahora());
 const PRODUCTOS = [['dia', 'Pase de día', 280], ['intro', 'Clase introductoria', 360], ['renta', 'Renta de equipo', 70], ['magnesia', 'Magnesia 200 g', 190, 1], ['bolsa', 'Bolsa de magnesia', 420, 1], ['cinta', 'Cinta para dedos', 85, 1], ['cepillo', 'Cepillo para presas', 140, 1], ['playera', 'Playera', 390, 1], ['cafe', 'Café', 55, 1], ['barra', 'Barra energética', 48, 1], ['agua', 'Agua mineral', 35, 1]].map(([id, n, precio, inv]) => ({ id, n, precio, inv }));
 let CARRITO = {};
 VIEWS.caja = {
   html() {
     const sede = sedeOp(), st = S.tienda[sede], ls = Object.entries(CARRITO).map(([id, c]) => [PRODUCTOS.find(p => p.id === id), c]), total = ls.reduce((t, [p, c]) => t + p.precio * c, 0);
-    const vs = S.ventas.filter(v => v.f === hoy() && v.sede === sede), suma = m => vs.filter(v => !m || v.met === m).reduce((t, v) => t + v.total, 0);
+    const vs = ventasHoy(sede), suma = m => vs.filter(v => !m || v.met === m).reduce((t, v) => t + v.total, 0);
     return head('Punto de venta', avisoSede(), '<button id="corte">Corte de caja</button>') +
       `<div class="grid g4">${kpi('Venta de hoy', mxn(suma()))}${kpi('Tickets', vs.length)}${kpi('Efectivo', mxn(suma('Efectivo')))}${kpi('Tarjeta', mxn(suma('Tarjeta')))}</div>
       <div class="grid g2"><div class="card"><h2>Productos</h2><div class="prods">${PRODUCTOS.map(p => `<button data-add="${p.id}" ${p.inv && st[p.id] <= (CARRITO[p.id] || 0) ? 'disabled' : ''}>${p.n}<br><b>${mxn(p.precio)}</b>${p.inv ? `<small>${st[p.id]} en tienda</small>` : ''}</button>`).join('')}</div></div>
@@ -118,7 +119,7 @@ VIEWS.caja = {
       const v = vender(sede, items, x.dataset.cobra); CARRITO = {}; save(); render(); ticket(v);
     });
     $('#corte').onclick = () => {
-      const vs = S.ventas.filter(v => v.f === hoy() && v.sede === sede), t = m => vs.filter(v => v.met === m).reduce((a, v) => a + v.total, 0);
+      const vs = ventasHoy(sede), t = m => vs.filter(v => v.met === m).reduce((a, v) => a + v.total, 0);
       documento(`${encabezado('Corte de caja', sede)}${table(['Forma de pago', 'Importe'], [renglon('Tarjeta', mxn(t('Tarjeta'))), renglon('Efectivo', mxn(t('Efectivo'))), renglon('Total', mxn(t('Tarjeta') + t('Efectivo')), 'total')])}<p>${vs.length} tickets</p>${firmas('Recepción', 'Gerencia de sede')}`);
     };
   }

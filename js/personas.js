@@ -5,6 +5,7 @@ function asistencia(e) {
   if (t === 'D') return { estado: 'Descanso', k: '' };
   const h = hash(e.id + hoy()) % 100, hora = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const turno = t === 'M' ? 420 : 840;
+  if (h >= 3 && minutos(ahora()) < turno - 10) return { estado: 'Por entrar', k: '', turno: hora(turno) };
   if (h < 3) return { estado: 'Incapacidad', k: '', turno: hora(turno) };
   if (h < 6) return { estado: 'Falta', k: 'bad', turno: hora(turno) };
   if (h < 17) return { estado: 'Retardo', k: 'warn', turno: hora(turno), llegada: hora(turno + 11 + h), min: 11 + h };
@@ -88,9 +89,9 @@ VIEWS.empleados = {
 VIEWS.asistencia = {
   html() {
     const l = activos().map(e => [e, asistencia(e)]), n = s => l.filter(x => x[1].estado === s).length;
-    const orden = ['Falta', 'Retardo', 'Incapacidad', 'Vacaciones', 'Descanso', 'A tiempo'];
+    const orden = ['Falta', 'Retardo', 'Incapacidad', 'Vacaciones', 'Descanso', 'Por entrar', 'A tiempo'];
     return head('Asistencia de hoy', 'Registro simulado de entradas') +
-      `<div class="grid g4">${['A tiempo', 'Retardo', 'Falta', 'Vacaciones', 'Incapacidad', 'Descanso'].map(s => kpi(s, n(s))).join('')}</div><div class="card">${table(['Persona', 'Sede', 'Turno', 'Entrada', 'Estado'], l.sort((a, b) => orden.indexOf(a[1].estado) - orden.indexOf(b[1].estado)).map(([e, a]) => `<tr class="click" data-emp="${e.id}"><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)}</small></div></div></td><td>${e.sede}</td><td>${a.turno || '—'}</td><td>${a.llegada || '—'}</td><td>${pill(a.estado + (a.min ? ` +${a.min} min` : ''), a.k)}</td></tr>`))}</div>`;
+      `<div class="grid g4">${['A tiempo', 'Retardo', 'Falta', 'Vacaciones', 'Incapacidad', 'Descanso', 'Por entrar'].map(s => kpi(s, n(s))).join('')}</div><div class="card">${table(['Persona', 'Sede', 'Turno', 'Entrada', 'Estado'], l.sort((a, b) => orden.indexOf(a[1].estado) - orden.indexOf(b[1].estado)).map(([e, a]) => `<tr class="click" data-emp="${e.id}"><td><div class="who">${avatar(e)}<div>${esc(e.nombre)}<small>${esc(e.puesto)}</small></div></div></td><td>${e.sede}</td><td>${a.turno || '—'}</td><td>${a.llegada || '—'}</td><td>${pill(a.estado + (a.min ? ` +${a.min} min` : ''), a.k)}</td></tr>`))}</div>`;
   },
   bind: bindEmp
 };

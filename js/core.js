@@ -40,21 +40,20 @@ function avatar(e, cls = '') {
 }
 
 const logo = `<svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#E78424" stroke-width="2.5"/><path d="M11 29 20 10l9 19h-5l-4-9-4 9Z" fill="#E78424"/></svg>`;
-const MENU = [['General'], ['tablero', 'Tablero'], ['Seguridad'], ['muros', 'Muros'], ['equipo', 'Equipo y rotación'], ['compras', 'Requisiciones'], ['Personas'], ['empleados', 'Empleados'], ['asistencia', 'Asistencia'], ['nomina', 'Nómina'], ['okrs', 'OKRs y KPIs'], ['Operación'], ['proveedores', 'Proveedores'], ['checklists', 'Checklists']];
+const MENU = [];
 
 function render() {
-  let id = location.hash.slice(1) || 'tablero';
-  if (!VIEWS[id] || !permitido(id)) id = MENU.find(m => m[1] && permitido(m[0]))[0];
-  const v = VIEWS[id];
-  const n = { compras: S.reqs.filter(r => r.estado === 'Pendiente').length };
-  $('#nav').innerHTML = `<div class="brand">${logo}<div>Adamanta<small>Operación interna</small></div></div>` + MENU.filter(([a, t], i) => t ? permitido(a) : MENU.slice(i + 1, MENU.findIndex((m, j) => j > i && !m[1]) + 1 || undefined).some(m => m[1] && permitido(m[0]))).map(([a, t]) => t ? `<a href="#${a}" class="${a === id ? 'on' : ''}">${t}${n[a] ? `<span class="badge">${n[a]}</span>` : ''}</a>` : `<h4>${a}</h4>`).join('');
-  $('#top').innerHTML = `<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div class="row"><div class="lang" role="group" aria-label="Idioma / Language">${['es', 'en'].map(l => `<button class="sm ${l === LANG ? 'on' : ''}" data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div><button class="sm" id="gs">Buscar ⌘K</button><label for="rol"><b>Ver como</b></label><select id="rol">${Object.keys(ROLES).map(r => `<option ${r === ROL ? 'selected' : ''}>${r}</option>`).join('')}</select><span class="fecha">${new Date().toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="sm" id="reset">Restablecer demo</button></div>`;
-  $('#sede').onchange = e => { SEDE = e.target.value; render(); };
-  $('#rol').onchange = e => { ROL = e.target.value; render(); };
+  let id = location.hash.slice(1) || 'inicio';
+  if (!VIEWS[id] || !(id === 'inicio' || id === 'atencion' || (areaDe(id)?.v.some(permitido) && (id.startsWith('area-') || permitido(id))))) id = 'inicio';
+  const v = VIEWS[id], ruta = pintaNav(id);
+  $('#top').innerHTML = `${ruta}<div class="row"><label for="sede"><b>Sede</b></label><select id="sede">${['Todas', ...SEDES].map(s => `<option ${s === SEDE ? 'selected' : ''}>${s}</option>`).join('')}</select><div class="lang" role="group" aria-label="Idioma / Language">${['es', 'en'].map(l => `<button class="sm ${l === LANG ? 'on' : ''}" data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div><button class="sm" id="gs">Buscar ⌘K</button><label for="rol"><b>Ver como</b></label><select id="rol">${Object.keys(ROLES).map(r => `<option ${r === ROL ? 'selected' : ''}>${r}</option>`).join('')}</select><span class="fecha">${new Date().toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>`;
+  $('#sede').onchange = e => { SEDE = e.target.value; guardaVista(); render(); };
+  $('#rol').onchange = e => { ROL = e.target.value; guardaVista(); render(); };
   $('#gs').onclick = buscar;
   al('[data-lang]', x => { idioma(x.dataset.lang); render(); });
-  $('#reset').onclick = () => { if (confirm(tr('¿Borrar tus cambios y regenerar los datos de demostración?'))) { S = seed(); autoReq(); completar(); save(); render(); } };
-  $('#view').innerHTML = v.html();
+  $('#view').innerHTML = chipsSede(id) + v.html() + '<footer><button class="sm" id="reset">Restablecer demo</button></footer>';
+  $('#reset').onclick = () => { if (confirm(tr('¿Borrar tus cambios y regenerar los datos de demostración?'))) { S = seed(); alDia(); autoReq(); completar(); save(); render(); } };
+  al('[data-sd]', x => { SEDE = x.dataset.sd; guardaVista(); render(); });
   v.bind?.();
 }
 
@@ -62,11 +61,10 @@ VIEWS.tablero = {
   html() {
     const emps = activos(), eq = enSede(S.eq), muros = enSede(S.muros);
     const vencidos = eq.filter(e => estadoEq(e)[1] === 'bad').length, atras = muros.filter(m => dias(m.ultima) > m.cada).length;
-    const presentes = emps.filter(e => ['A tiempo', 'Retardo'].includes(asistencia(e).estado)).length;
     const nom = emps.reduce((t, e) => t + calc(e).bruto, 0);
     const sedes = SEDE === 'Todas' ? SEDES : [SEDE];
     return head('Tablero de operación', 'Lo que necesita atención hoy') +
-      `<div class="grid g4">${kpi('Personal activo', emps.length, `${presentes} presentes ahora`)}${kpi('Equipo por atender', vencidos, 'vencido o fuera de rotación')}${kpi('Requisiciones pendientes', enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'generadas por stock mínimo')}${kpi('Nómina quincenal bruta', mxn(nom).replace(/\.\d+$/, ''), 'estimada con bonos')}</div>
+      `<div class="grid g4">${kpi('Personal activo', emps.length, `${enTurno()} trabajando ahora`)}${kpi('Equipo por atender', vencidos, 'vencido o fuera de rotación')}${kpi('Requisiciones pendientes', enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'generadas por stock mínimo')}${kpi('Nómina quincenal bruta', mxn(nom).replace(/\.\d+$/, ''), 'estimada con bonos')}</div>
       <div class="grid g2"><div class="card"><h2>Salud por sede</h2>${table(['Sede', 'Checklists hoy', 'Equipo vigente', 'Muros al día'], sedes.map(s => {
         const e = S.eq.filter(x => x.sede === s), m = S.muros.filter(x => x.sede === s);
         const c = avanceSede(s, hoy()), ok = Math.round(100 * e.filter(x => estadoEq(x)[1] !== 'bad').length / e.length), mu = Math.round(100 * m.filter(x => dias(x.ultima) <= x.cada).length / m.length);
@@ -84,7 +82,8 @@ function start() {
   idioma(LANG);
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
   if (!S || S.v !== 1) S = seed();
+  alDia(); leeVista();
   autoReq(); completar(); save();
-  addEventListener('hashchange', () => { modal(); render(); });
+  addEventListener('hashchange', () => { modal(); render(); scrollTo(0, 0); });
   render();
 }

@@ -4,7 +4,9 @@
 
 Suite de operación interna para una cadena de gimnasios de escalada. **Todos los datos son ficticios**: personas, sueldos, proveedores, RFC, cuentas, CLABE, inventario e incidentes se generan en el navegador.
 
-![Tablero](docs/tablero.png)
+![Inicio](docs/inicio.png)
+
+![Área de muros y seguridad](docs/area.png)
 
 | Empleados | Equipo y rotación |
 |---|---|
@@ -15,6 +17,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 | ![Finanzas](docs/finanzas.png) | ![Clases](docs/clases.png) |
 
 ## Módulos
+**Inicio**: lobby con las cinco áreas de negocio, pendientes que abren el módulo ya filtrado y acciones rápidas. Cada área tiene su propio menú.
+
 **General**: tablero, centro de atención, finanzas por sede, bitácora, buscador global (⌘K) y vista por rol.
 
 **Clientes**: control de acceso (vigencia, responsiva y aforo), 3,200 socios, punto de venta con ticket y corte, clases con lista de espera, eventos y calidad.

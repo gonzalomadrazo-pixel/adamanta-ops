@@ -12,8 +12,10 @@ function marcado(sede, f, lista, i) {
   if (k in S.checks) return S.checks[k];
   const h = hash(k) % 100, limite = f === hoy() ? { 'Apertura': 88, 'Seguridad diaria': 70, 'Recepción': 45, 'Limpieza': 35, 'Cierre': 0 }[lista] : 90;
   if (h >= limite) return null;
+  const hora = `${String(7 + Object.keys(LISTAS).indexOf(lista) * 3).padStart(2, '0')}:${String(h % 60).padStart(2, '0')}`;
+  if (f === hoy() && hora > ahora()) return null; /* nadie marca tareas del futuro */
   const staff = S.emps.filter(e => !e.baja && e.sede === sede);
-  return staff.length ? { quien: staff[h % staff.length].nombre, hora: `${String(7 + Object.keys(LISTAS).indexOf(lista) * 3).padStart(2, '0')}:${String(h % 60).padStart(2, '0')}` } : null;
+  return staff.length ? { quien: staff[h % staff.length].nombre, hora } : null;
 }
 function avanceSede(sede, f, lista) {
   const ls = lista ? [lista] : Object.keys(LISTAS);
@@ -25,7 +27,7 @@ VIEWS.checklists = {
   html() {
     const sede = SEDE === 'Todas' ? SEDES[0] : SEDE;
     const ult = Array.from({ length: 14 }, (_, i) => ago(13 - i));
-    return head('Checklists diarios', `${sede}${SEDE === 'Todas' ? ' (elige otra sede arriba)' : ''} · procesos genéricos de demostración`) +
+    return head('Checklists diarios', `${sede} · procesos genéricos de demostración`) +
       `<div class="tabs">${Object.keys(LISTAS).map(l => `<button data-l="${l}" class="${l === LISTA ? 'on' : ''}">${l} · ${avanceSede(sede, hoy(), l)}%</button>`).join('')}</div>
       <div class="grid g2"><div class="card"><h2>${LISTA}</h2>${LISTAS[LISTA].map((t, i) => { const m = marcado(sede, hoy(), LISTA, i); return `<label class="check"><input type="checkbox" data-i="${i}" ${m ? 'checked' : ''}>${t}<small>${m ? `${esc(m.quien)} · ${m.hora}` : ''}</small></label>`; }).join('')}</div>
       <div class="card"><h2>Cumplimiento, últimos 14 días</h2><div class="heat">${(SEDE === 'Todas' ? SEDES : [SEDE]).map(s => `<span>${s}</span>` + ult.map(f => { const p = avanceSede(s, f); return `<b style="opacity:${Math.max(.12, (p - 50) / 50)}" title="${fecha(f)}: ${p}%"></b>`; }).join('')).join('')}</div></div></div>`;
