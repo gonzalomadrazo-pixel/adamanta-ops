@@ -138,23 +138,5 @@ VIEWS.clases = {
     return head('Clases y reservas', avisoSede()) + `<div class="grid g4">${kpi('Ocupación semanal', oc + '%')}${kpi('Clases por semana', l.length)}${kpi('Clases llenas', l.filter(c => ocup(c) >= c.cupo).length)}${kpi('Baja demanda', l.filter(c => ocup(c) < c.cupo * .4).length, 'menos de 40% de cupo')}</div>
       <div class="card scroll"><div class="semana"><span></span>${DIAS.map((d, i) => `<b class="${i === hoyIdx() ? 'hoy' : ''}">${d}</b>`).join('')}${horas.map(h => `<span>${h}</span>${DIAS.map((_, i) => { const c = l.find(x => x.dia === i && x.hora === h); return c ? `<button data-clase="${c.id}"><b>${c.n}</b><small>${ocup(c)}/${c.cupo} lugares</small>${bar(100 * ocup(c) / c.cupo, ocup(c) >= c.cupo ? 'bad' : 'ok')}</button>` : '<i></i>'; }).join('')}`).join('')}</div></div>`;
   },
-  bind() {
-    al('[data-clase]', x => {
-      const c = S.clases.find(y => y.id === +x.dataset.clase), coach = S.emps.find(e => e.id === c.coach), nom = id => S.socios.find(s => s.id === id)?.nombre;
-      modal(`<h2>${c.n} · ${DIAS[c.dia]} ${c.hora}</h2><div class="who">${avatar(coach)}<div>${esc(coach.nombre)}<small>${coach.baja ? 'Dado de baja: reasignar' : 'Coach'}</small></div></div><p style="margin:12px 0">${ocup(c)} de ${c.cupo} lugares · ${c.espera.length} en lista de espera</p>${[...c.res.map(id => [id, 'Reservado', 'ok']), ...c.espera.map(id => [id, 'En espera', 'warn'])].map(([id, t, k]) => `<div class="check">${esc(nom(id))}<small>${pill(t, k)}</small><button class="sm" data-canc="${id}">Cancelar</button></div>`).join('')}<form id="f" class="row" style="margin-top:14px"><input name="id" required placeholder="ID del socio, ej. S-00012"><button class="pri">${ocup(c) >= c.cupo ? 'Agregar a espera' : 'Reservar'}</button></form>`);
-      const listo = () => { save(); render(); document.querySelector(`[data-clase="${c.id}"]`).click(); };
-      $('#f').onsubmit = e => {
-        e.preventDefault(); const s = S.socios.find(y => y.id === new FormData(e.target).get('id').trim().toUpperCase());
-        if (!s) return toast('No existe ese socio.'); if (!vigente(s)) return toast('Su membresía no está vigente.');
-        if ([...c.res, ...c.espera].includes(s.id)) return toast('Ya está registrado en esta clase.');
-        (ocup(c) >= c.cupo ? c.espera : c.res).push(s.id); anotar('Clases', `${s.id} en ${c.n}`); listo();
-      };
-      al('[data-canc]', b => {
-        const id = b.dataset.canc, tenia = c.res.includes(id);
-        c.res = c.res.filter(y => y !== id); c.espera = c.espera.filter(y => y !== id);
-        if (tenia && c.espera.length) { c.res.push(c.espera.shift()); toast('Lugar asignado a la lista de espera.'); }
-        listo();
-      });
-    });
-  }
+  bind() {}
 };

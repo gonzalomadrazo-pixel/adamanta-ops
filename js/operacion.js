@@ -86,24 +86,15 @@ VIEWS.mantenimiento = {
 /* ---------- Reclutamiento ---------- */
 const EMBUDO = ['Recibido', 'Entrevista', 'Prueba práctica', 'Oferta', 'Contratado'];
 VIEWS.reclutamiento = {
-  html: () => head('Reclutamiento', 'Al contratar se crea la tarjeta de empleado', '<button class="pri" id="nc">Nueva candidatura</button>') + kanban(EMBUDO, enSede(S.cands), c => `<div class="who">${avatar(c)}<div><b>${esc(c.nombre)}</b><small>${esc(c.puesto)} · ${c.sede}</small></div></div><small>hace ${dias(c.f)} d</small>`),
+  html: () => head('Reclutamiento', 'Al contratar se crea la tarjeta de empleado', '<button class="pri" id="nc">Nueva candidatura</button>') + kanban(EMBUDO, enSede(S.cands), c => `<div class="who">${avatar(c)}<div><button class="link" data-cand="${c.id}">${esc(c.nombre)}</button><small>${esc(c.puesto)} · ${c.sede}</small></div></div><small>hace ${dias(c.f)} d</small>`),
   bind() {
-    al('[data-mueve]', x => {
-      const c = S.cands.find(y => y.id === x.dataset.mueve); c.estado = EMBUDO[EMBUDO.indexOf(c.estado) + 1];
-      if (c.estado === 'Contratado') {
-        const [area, bruto] = PUESTOS[c.puesto], id = 'AD-' + String(S.emps.length + 1).padStart(3, '0');
-        S.emps.push({ id, nombre: c.nombre, puesto: c.puesto, sede: c.sede, area, bruto, alta: hoy(), baja: null, vac: null, vacUsados: 0, foto: null, tel: '55 0000 0000', mail: `${id.toLowerCase()}@adamanta.example`, hist: [{ f: hoy(), puesto: c.puesto, bruto, nota: 'Ingreso' }], kpis: KPI_AREA[area].map(n => ({ n, v: 90, m: 90 })) });
-        toast(`${c.nombre} ya es ${id}.`);
-      }
-      anotar('Reclutamiento', `${c.nombre}: ${c.estado}`); save(); render();
-    });
     $('#nc').onclick = () => formulario('Nueva candidatura', `<label>Nombre completo<input name="nombre" required></label><label>Puesto<select name="puesto">${opciones(Object.keys(PUESTOS))}</select></label><label>Sede<select name="sede">${opciones(SEDES, sedeOp())}</select></label>`, d => { S.cands.unshift({ ...d, id: 'C-' + (S.cands.length + 1), estado: 'Recibido', f: hoy() }); });
   }
 };
 
 /* ---------- Eventos ---------- */
 VIEWS.eventos = {
-  html: () => head('Eventos y comunidad', 'Cupo, presupuesto y preparación') + `<div class="grid g3">${enSede(S.eventos).map(e => { const l = Object.values(e.tareas), p = Math.round(100 * l.filter(Boolean).length / l.length); return `<div class="card">${pill(dias(e.f) < 0 ? `En ${-dias(e.f)} días` : dias(e.f) ? 'Realizado' : 'Hoy', 'warn')}<h2 style="margin:8px 0 0">${e.n}</h2><p>${e.sede} · ${fecha(e.f)}</p><p>Inscripciones <b style="float:right">${e.ins}/${e.cupo}</b></p>${bar(100 * e.ins / e.cupo)}<p>Presupuesto <b style="float:right">${mxn(e.gasto)} de ${mxn(e.pres)}</b></p>${bar(100 * e.gasto / e.pres, e.gasto > e.pres ? 'bad' : 'ok')}<p>Preparación <b style="float:right">${p}%</b></p>${Object.entries(e.tareas).map(([t, ok]) => `<label class="check"><input type="checkbox" data-ev="${e.id}|${t}" ${ok ? 'checked' : ''}>${t}</label>`).join('')}</div>`; }).join('') || '<p>Sin eventos en esta sede.</p>'}</div>`,
+  html: () => head('Eventos y comunidad', 'Cupo, presupuesto y preparación') + `<div class="grid g3">${enSede(S.eventos).map(e => { const l = Object.values(e.tareas), p = Math.round(100 * l.filter(Boolean).length / l.length); return `<div class="card">${pill(dias(e.f) < 0 ? `En ${-dias(e.f)} días` : dias(e.f) ? 'Realizado' : 'Hoy', 'warn')}<h2 style="margin:8px 0 0">${esc(e.n)}</h2><p>${e.sede} · ${fecha(e.f)}</p><p>Inscripciones <b style="float:right">${e.ins}/${e.cupo}</b></p>${bar(100 * e.ins / e.cupo)}<p>Presupuesto <b style="float:right">${mxn(gastado(e))} de ${mxn(e.pres)}</b></p>${bar(100 * gastado(e) / e.pres, gastado(e) > e.pres ? 'bad' : 'ok')}<p>Preparación <b style="float:right">${p}%</b></p>${Object.entries(e.tareas).map(([t, ok]) => `<label class="check"><input type="checkbox" data-ev="${e.id}|${t}" ${ok ? 'checked' : ''}>${t}</label>`).join('')}<br><button class="sm pri" data-evf="${e.id}">${e.cierre ? 'Ver resultado' : 'Administrar'}</button></div>`; }).join('') || '<p>Sin eventos en esta sede.</p>'}</div>`,
   bind() { al('[data-ev]', x => { const [id, t] = x.dataset.ev.split('|'); S.eventos.find(e => e.id === +id).tareas[t] = x.checked; save(); render(); }, 'onchange'); }
 };
 

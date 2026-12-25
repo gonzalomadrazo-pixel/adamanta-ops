@@ -30,7 +30,7 @@ const cargar = (src, intentos = 3) => new Promise((ok, mal) => {
 });
 (async () => {
   try {
-    for (const m of ['i18n', 'data', 'core', 'seguridad', 'personas', 'proveedores', 'checklists', 'documentos', 'extras', 'comercial', 'operacion', 'sistema', 'lobby', 'control', 'procesos']) await cargar(`js/${m}.js`);
+    for (const m of ['i18n', 'data', 'core', 'seguridad', 'personas', 'proveedores', 'checklists', 'documentos', 'extras', 'comercial', 'operacion', 'sistema', 'lobby', 'control', 'procesos', 'comunidad']) await cargar(`js/${m}.js`);
     start();
   } catch (e) {
     console.error(e);

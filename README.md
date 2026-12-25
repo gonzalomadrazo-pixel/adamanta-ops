@@ -35,6 +35,8 @@ Suite de operación interna para una cadena de gimnasios de escalada. **Todos lo
 
 **Procesos**: incidentes con cierre de zona e investigación, mantenimiento preventivo con plazos, compras con comparación de cotizaciones, límite de autorización y entregas parciales, y seguimiento de retención de socios.
 
+**Comunidad y equipo**: clases con lista de asistencia y coach disponible, vacantes y evaluación de candidatos, eventos con gastos y resultado, faltas que pasan a nómina y OKRs calculados con los datos de cada módulo.
+
 ### Cómo se conectan
 - Stock bajo mínimo → requisición → orden de compra → inventario → cuenta por pagar
 - Incidente → orden de mantenimiento → cierre del incidente

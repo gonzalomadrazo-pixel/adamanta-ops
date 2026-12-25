@@ -32,6 +32,10 @@ function pendientes() {
   add(porInvestigar().length, 'warn', 'incidentes por investigar y cerrar', 'muros');
   add(enSede(S.ots).filter(otTarde).length, 'bad', 'órdenes de trabajo fuera de plazo', 'mantenimiento');
   add(enSede(S.reqs).filter(ocTarde).length, 'warn', 'entregas de proveedor atrasadas', 'compras');
+  add(sinCoach().length, 'warn', 'clases sin coach disponible esta semana', 'clases', () => { SEDE = sinCoach()[0].sede; guardaVista(); });
+  add(porJustificar().length, 'warn', 'faltas y retardos de hoy por resolver', 'asistencia');
+  add(enSede(S.cands).filter(candLento).length, 'warn', 'candidatos sin avance en más de 10 días', 'reclutamiento');
+  add(enSede(S.eventos).filter(evAtrasado).length, 'warn', enSede(S.eventos).filter(evAtrasado).length === 1 ? 'evento de esta semana sin preparación completa' : 'eventos de esta semana sin preparación completa', 'eventos');
   add(certsPor('bad').length, 'bad', 'certificaciones vencidas', 'certificaciones');
   add(puedeAprobar() && enSede(S.reqs).filter(r => r.estado === 'Pendiente').length, 'warn', 'requisiciones por aprobar', 'compras');
   add(nomActual().estado === 'En revisión' && AUTORIZA.includes(ROL) ? 1 : 0, 'warn', 'nómina por autorizar', 'nomina');
@@ -92,7 +96,10 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 /* ---------- Datos ficticios de los módulos ampliados ---------- */
 function completar() {
   sembrarSolicitudes(); prepararControl(); prepararProcesos();
-  if (S.socios) return;
+  if (!S.socios) sembrar();
+  prepararComunidad();
+}
+function sembrar() {
   _s = 99;
   const nombre = () => `${pick(NOMBRES)} ${pick(APELLIDOS)} ${pick(APELLIDOS)}`;
   const peso = S.emps.map(e => e.sede); /* sedes con más personal tienen más socios */

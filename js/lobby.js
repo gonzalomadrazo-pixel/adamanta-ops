@@ -31,7 +31,7 @@ const FICHAS = {
   vacaciones: ['Aprueba solicitudes y revisa empalmes', () => `${S.sols.filter(s => s.estado === 'Pendiente').length} solicitudes`],
   nomina: ['Cálculo quincenal y recibos', () => `${mxn(Math.round(activos().reduce((t, e) => t + calc(e).neto, 0))).replace('.00', '')} netos`],
   certificaciones: ['Vigencias por persona', () => `${certsPor('bad').length} vencidas`],
-  reclutamiento: ['Del currículum a la contratación', () => `${enSede(S.cands).filter(c => c.estado !== 'Contratado').length} en proceso`],
+  reclutamiento: ['Del currículum a la contratación', () => `${enSede(S.cands).filter(c => !['Contratado', 'Descartado'].includes(c.estado)).length} en proceso`],
   compras: ['Aprueba, ordena y recibe equipo', () => `${enSede(S.reqs).filter(r => r.estado !== 'Recibida').length} requisiciones abiertas`],
   proveedores: ['Expediente y datos bancarios', () => `${S.provs.filter(p => p.estado === 'Activo').length} activos`],
   pagos: ['Facturas por vencimiento', () => `${mxn(Math.round(cuentas().filter(c => !c.pagada).reduce((t, c) => t + c.monto, 0))).replace('.00', '')} por pagar`],

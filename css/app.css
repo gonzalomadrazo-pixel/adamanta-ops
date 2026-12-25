@@ -90,3 +90,5 @@ td.row{display:table-cell;white-space:nowrap}td.row button+button{margin-left:6p
 .check div>small{display:block}
 .cot{display:grid;gap:4px;cursor:pointer;align-content:start}.cot:has(:checked){border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}.cot .precio{font:700 22px Jost}.cot .pill{justify-self:start}.form p{margin:0}.form label.check{display:flex}
 .form{align-items:start}.form>button{align-self:end}.form select,.form input:not([type=checkbox]){min-height:42px}.cot input{justify-self:start;width:18px;height:18px;accent-color:var(--orange)}.form label.check{align-self:end}
+.semana button.sinc{border-color:var(--bad);background:#FBEDEA}
+.kan button.link{text-align:left;justify-content:flex-start}
